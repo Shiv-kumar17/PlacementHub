@@ -40,20 +40,21 @@ Assumes about **15–20 hours per week** alongside coursework. Each phase ends w
 - [x] Backend scaffold: Spring Boot 4.1.3, Maven wrapper, web, security, data-jpa, validation, flyway, mysql, actuator, oauth2-client, session-jdbc, springdoc 3.2.1, ULID, ArchUnit
 - [x] `docker-compose.yml` (MySQL 8.4) + `application.yml` / `application-dev.yml` (reads `../.env`)
 - [x] Flyway `V1__identity.sql`: users, audit_events, Spring Session tables — verified on MySQL 8.4 via Testcontainers
-- [ ] Flyway `V2__profile.sql` + reference data (branches, skills)
+- [x] Flyway `V2__catalog_and_profile.sql` + repeatable `R__reference_data.sql` (22 branches, ~90 skills, ~65 aliases), verified on MySQL 8.4
 - [x] Common: Problem Details exception handler, ULID public IDs, `Clock` bean, request-ID filter, in-memory rate limiter
 - [ ] Common: JSON logging + PII redaction converter
 - [x] Security config: server-side session, SPA CSRF cookie, security headers (CSP, frame deny, referrer), JSON 401/403, auth rate limit
 - [x] Auth: register / login / logout / me + BCrypt(12) + password policy + 5-strike 15-min lockout + audit events
 - [ ] Google sign-in (OAuth2 login) — needs a Google Cloud project (author)
-- [ ] Profile, skills, preferences, career-weights APIs + validation
+- [x] Profile, certifications, skills, preferences, career-weights APIs + `catalog` module (branches, skill search) + validation + optimistic versions
+- [ ] Publish a `StudentProfileChanged` event for eligibility recalculation (when the eligibility engine lands, Phase 2)
 - [x] ArchUnit module-boundary test
 - [ ] Frontend scaffold: Vite + React + TS + Tailwind + Router + Axios + Lucide + Recharts
 - [ ] Design system primitives: Button, Input, Card, Badge, Skeleton, EmptyState, ErrorState, Toast, Modal
 - [ ] AppShell: collapsible sidebar, topbar, dark mode, responsive nav
 - [ ] Pages: Landing, Login, Register, Onboarding wizard, Profile, Settings (skeleton), Dashboard (placeholder data clearly labeled)
 - [x] Tests (auth): 42 total, **all 42 passing** with MySQL (last run 2026-12-09)
-- [ ] Tests: cross-user isolation (profile), CGPA/percentage bounds
+- [x] Tests: cross-user isolation (profile, skills), CGPA/percentage bounds, invalid academic profiles — 95 total, all passing (2026-12-09)
 - [ ] Docs: SETUP.md, TESTING.md, README update · Git tag `v0.1-foundation`
 
 ### Phase 2 — Core placement automation

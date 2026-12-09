@@ -7,6 +7,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -36,8 +37,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ProblemDetail> handleApiException(ApiException ex) {
         ProblemDetail problem = problem(ex.getStatus(), ex.getProblemType(), ex.getTitle(), ex.getMessage());
         HttpHeaders headers = new HttpHeaders();
-        if (ex instanceof Errors.InvalidInput invalid && invalid.getField() != null) {
-            problem.setProperty("errors", List.of(Map.of("field", invalid.getField(), "message", ex.getMessage())));
+        if (ex instanceof Errors.InvalidInput invalid) {
+            problem.setProperty("errors", invalid.getIssues().stream()
+                    .map(issue -> Map.of("field", issue.field(), "message", issue.message()))
+                    .toList());
         }
         if (ex instanceof Errors.TooManyRequests tooMany) {
             headers.set(HttpHeaders.RETRY_AFTER, Long.toString(tooMany.getRetryAfterSeconds()));
@@ -55,6 +58,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem(HttpStatus.FORBIDDEN,
                 "forbidden", "Forbidden", "You do not have permission to perform this action."));
+    }
+
+    /** Two requests updated the same row at the same moment; the database's version check caught it. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ResponseEntity<ProblemDetail> handleOptimisticLock(OptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem(HttpStatus.CONFLICT, "conflict", "Conflict",
+                "This was changed somewhere else at the same time. Reload and try again."));
     }
 
     @ExceptionHandler(Exception.class)

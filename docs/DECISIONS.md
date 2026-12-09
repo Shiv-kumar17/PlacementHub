@@ -76,5 +76,14 @@ Registration needs a name before any profile exists, and the name is identity da
 ### ADR-017 — SESSION cookie attributes set in code (2026-12-09)
 **Context:** Spring Boot 4 applies `server.servlet.session.cookie.*` only when running with an embedded server. In a WAR deployment or MockMvc test it copies the servlet container's defaults, and a test showed `SESSION` being sent **without HttpOnly or SameSite**. **Decision:** a `CookieSerializer` bean (`SessionCookieConfig`) fixes HttpOnly, SameSite=Lax and Path, with Secure driven by config. **Consequences:** cookie security no longer depends on how the app is deployed, and the integration test asserts it.
 
+### ADR-018 — `catalog` module; modules reference each other by id (2026-12-09)
+**Context:** branches and skills are shared reference data. Profiles use them now, and opportunity requirements will use the same dictionary in Phase 2, so that matching works. **Decision:** a separate `catalog` module owns them behind `CatalogService`. Other modules store only ids or codes (`student_skills.skill_id`, `student_profiles.branch_code`) with **no JPA association** across modules, and look names up in one batch call (`findSkillsByIds`). Database foreign keys still enforce integrity. **Consequences:** modules stay decoupled (ArchUnit-checked) and there is no hidden lazy loading across modules. Students must pick skills from the dictionary; free-text skills are rejected because they could never match company requirements. Missing skills are added to `R__reference_data.sql`.
+
+### ADR-019 — Lists as collection tables, not JSON columns (2026-12-09)
+Preferred roles, locations and company types are stored as one row per item (`@ElementCollection`), not as a JSON column. This keeps the schema normalized, lets the database enforce uniqueness and allowed values, and avoids depending on Hibernate's JSON support, which ties into Jackson versions. Duplicates differing only in case are merged in code first, because the MySQL collation is case-insensitive.
+
+### ADR-020 — Optimistic concurrency with client-supplied `version` (2026-12-09)
+Editable resources return a `version` (JPA `@Version`). A PUT may send it back; if the stored version is newer the API answers **409** instead of silently overwriting (two-tab "lost update"). A `version` of `null` on the entity means "not saved yet", which also lets Spring Data persist rows whose id we assign ourselves (the user id) without a needless SELECT. Concurrent writes that slip past this check are caught by Hibernate's version check and also mapped to 409.
+
 ### ADR-012 — Evidence-quoted extraction
 The model must return a supporting quote for every extracted field, and the validator rejects quotes that do not appear in the source. This is the main anti-hallucination mechanism.

@@ -21,7 +21,8 @@ Tests that need MySQL use **Testcontainers** and are **skipped automatically whe
 | Date | Command | Result |
 |---|---|---|
 | 2026-12-09 | `mvnw test` (JDK 24, no Docker) | 42 tests: 38 passed, 0 failed, 4 skipped (Docker-dependent) |
-| 2026-12-09 | `mvnw test` (JDK 24, Docker Desktop 29.10.1) | 42 tests: **42 passed, 0 failed, 0 skipped** |
+| 2026-12-09 | `mvnw test` (JDK 24, Docker Desktop 29.10.1) | 42 tests: 42 passed, 0 failed, 0 skipped |
+| 2026-12-09 | `mvnw test`, after the profile slice | 95 tests: **95 passed, 0 failed, 0 skipped** |
 
 The MySQL-backed tests verified the V1 migration and the entity-to-schema mapping against MySQL 8.4. They also caught two bugs that the mocked tests missed: a lock-wait deadlock between registration and the audit write, and a SESSION cookie missing HttpOnly/SameSite outside embedded-server mode. Both are fixed (see DECISIONS.md ADR-016 and ADR-017).
 
@@ -38,6 +39,7 @@ The MySQL-backed tests verified the V1 migration and the entity-to-schema mappin
 | Unauthorized access | ✅ 401 without a session, 403 without CSRF |
 | Invalid input / validation | ✅ register body, password policy |
 | Brute force | ✅ lockout + rate limit |
-| Cross-user data leakage | ⏳ with profile APIs |
-| CGPA boundary conditions, invalid academic profiles | ⏳ with profile APIs / eligibility engine |
+| Cross-user data leakage | ✅ profile and skills: one student cannot read or change another's (`/me` resources have no id in the URL) |
+| CGPA boundary conditions, invalid academic profiles | ✅ CGPA 0.00/10.00/10.01/-0.01/3 decimals, percentage bounds, cross-field rules (⏳ eligibility comparisons in Phase 2) |
+| Zero or invalid recommendation weights | ✅ all-zero gives 422, out of range gives 400 (⏳ scoring in Phase 4) |
 | Email, AI, Gmail, resume, recommendation scenarios | ⏳ Phases 2–4 |

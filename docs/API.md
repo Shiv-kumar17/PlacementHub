@@ -22,6 +22,8 @@
 ## 2. Status codes
 `200` OK · `201` Created (with `Location`) · `202` Accepted (async sync job) · `204` No Content · `400` validation · `401` not authenticated · `403` authenticated but forbidden (role) · `404` not found / not yours · `409` conflict (duplicate, optimistic lock) · `413` file too large · `415` bad file type · `422` business rule violation (for example all weights zero) · `429` rate limited · `502/503` upstream (Gmail/AI) unavailable.
 
+**Optimistic concurrency:** every editable resource returns a `version`. A PUT that sends back a `version` older than the stored one gets **409**, so two browser tabs cannot silently overwrite each other ("lost update"). If the PUT omits `version`, it simply overwrites.
+
 ## 3. Error format
 
 `type` is a URN, `urn:placementhub:problem:<slug>`, with slugs `validation`, `unauthorized`, `forbidden`, `not-found`, `conflict`, `rate-limited`, `internal` and `http-<status>` for framework errors. We use a URN because we don't own a domain to host error pages on.
@@ -54,11 +56,13 @@ Stack traces, SQL and upstream error bodies are never returned.
 ### Profile
 | Method | Path | Purpose |
 |---|---|---|
-| GET / PUT | `/me/profile` | Read / replace the profile (validated DTO) |
-| GET / PUT | `/me/skills` | List / replace skills `[ {skillId or name, proficiency} ]` |
-| GET / PUT | `/me/preferences` | Roles, locations, expected CTC, goals |
-| GET / PUT | `/me/career-weights` | Recommendation weights (0–10 each) |
-| GET | `/skills?q=` | Skill autocomplete |
+| GET / PUT | `/me/profile` ✅ | Academic profile. GET returns **404 until created**, which the frontend uses to show onboarding. PUT is a full replace (upsert); send back `version` to get 409 instead of overwriting a newer save |
+| GET / PUT | `/me/certifications` ✅ | `{certifications:[{name, issuer?, issuedOn?, credentialUrl?}]}`, replace-all, at most 20; URLs must be http(s), dates not in the future |
+| GET / PUT | `/me/skills` ✅ | `{skills:[{name, proficiency 1–5}]}`, replace-all, at most 100. Names may be aliases ("js", "k8s"); unknown or duplicate names give 400 with `skills[i].name` |
+| GET / PUT | `/me/preferences` ✅ | `{preferredRoles[≤10], preferredLocations[≤10], expectedCtc: Money, careerGoals}`. GET returns empty lists and `version: null` before the first save |
+| GET / PUT | `/me/career-weights` ✅ | Ten 0–10 weights plus `preferredCompanyTypes`. Defaults are all 5 (`customized: false`); all zeros gives **422** |
+| GET | `/branches` ✅ | Branch list for dropdowns `[{code, name}]` |
+| GET | `/skills?q=` ✅ | Skill autocomplete (names and aliases), at most 20 results; `%` and `_` are matched literally |
 | GET | `/me/export` | Download all my data (JSON) |
 | DELETE | `/me` | Delete the account (requires re-auth / password confirmation) → 202 |
 

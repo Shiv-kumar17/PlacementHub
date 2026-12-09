@@ -1,5 +1,6 @@
 package com.placementhub.common.error;
 
+import java.util.List;
 import org.springframework.http.HttpStatus;
 
 /** Concrete {@link ApiException} types shared by all modules. */
@@ -21,17 +22,36 @@ public final class Errors {
         }
     }
 
+    /** One invalid field, reported in the {@code errors} array of a validation problem. */
+    public record FieldIssue(String field, String message) {
+    }
+
     /** 400 for rule violations that Bean Validation cannot express (e.g. password policy). */
     public static final class InvalidInput extends ApiException {
-        private final String field;
+        private final List<FieldIssue> issues;
 
         public InvalidInput(String field, String detail) {
-            super(HttpStatus.BAD_REQUEST, "validation", "Validation failed", detail);
-            this.field = field;
+            this(List.of(new FieldIssue(field, detail)));
         }
 
-        public String getField() {
-            return field;
+        public InvalidInput(List<FieldIssue> issues) {
+            super(HttpStatus.BAD_REQUEST, "validation", "Validation failed",
+                    issues.size() == 1 ? issues.get(0).message() : "One or more fields are invalid.");
+            if (issues.isEmpty()) {
+                throw new IllegalArgumentException("issues must not be empty");
+            }
+            this.issues = List.copyOf(issues);
+        }
+
+        public List<FieldIssue> getIssues() {
+            return issues;
+        }
+    }
+
+    /** 422: the request is well-formed but breaks a business rule (e.g. all weights zero). */
+    public static final class BusinessRuleViolation extends ApiException {
+        public BusinessRuleViolation(String detail) {
+            super(HttpStatus.UNPROCESSABLE_CONTENT, "business-rule", "Business rule violated", detail);
         }
     }
 

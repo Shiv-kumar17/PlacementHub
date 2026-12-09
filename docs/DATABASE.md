@@ -76,13 +76,16 @@ Legend: **PK** primary key · **FK** foreign key · **UQ** unique · **IX** inde
 | Table | Columns (main) | Keys / indexes |
 |---|---|---|
 | `users` ✅ V1 | id, public_id, email (normalized), full_name, password_hash NULL, google_sub NULL, role (STUDENT/ADMIN), status (ACTIVE/DISABLED/DELETION_PENDING), email_verified, failed_login_count, locked_until, last_login_at, version | UQ(email), UQ(public_id), UQ(google_sub), CHECK(role), CHECK(status) |
-| `student_profiles` | user_id PK/FK, college_name, college_domain, degree, branch_code, specialization, graduation_year, current_semester, cgpa DECIMAL(4,2), class10_pct, class12_pct, diploma_pct NULL, active_backlogs, historical_backlogs, expected_ctc_paise, career_goals TEXT, timezone, profile_version, version | IX(graduation_year), IX(branch_code) |
-| `branches` | code PK (CSE, IT, ECE, AIML...), name, aliases JSON | reference data, seeded |
-| `skills` | id, canonical_name, category (LANGUAGE/FRAMEWORK/TOOL/CONCEPT/SOFT), aliases JSON | UQ(canonical_name) |
-| `student_skills` | user_id FK, skill_id FK, proficiency (1–5), source (MANUAL/RESUME) | PK(user_id, skill_id) |
-| `student_certifications` | id, user_id FK, name, issuer, issued_on, url | IX(user_id) |
-| `student_preferences` | user_id FK, kind (ROLE/LOCATION), value | PK(user_id, kind, value) |
-| `career_preferences` | user_id PK/FK, w_salary, w_growth, w_learning, w_wlb, w_security, w_company_type, w_role, w_location, w_tech_stack, w_conditions (TINYINT 0–10 each), preferred_company_types JSON | CHECK (each weight between 0 and 10) |
+| `student_profiles` ✅ V2 | user_id PK/FK (CASCADE), college_name, degree, branch_code FK, specialization, graduation_year, current_semester, cgpa DECIMAL(4,2), class10_percentage, class12_percentage NULL, diploma_percentage NULL, active_backlogs, historical_backlogs (includes active), timezone, version | IX(graduation_year, branch_code); CHECKs on cgpa 0–10, percentages 0–100, semester 1–12, historical ≥ active |
+| `branches` ✅ V2 | code PK (CSE, IT, ECE, AIML...), name, sort_order | reference data, upserted by `R__reference_data.sql` |
+| `skills` ✅ V2 | id, canonical_name, normalized_name, category (LANGUAGE/FRAMEWORK/TOOL/CONCEPT/SOFT) | UQ(normalized_name); about 90 seeded |
+| `skill_aliases` ✅ V2 | alias_normalized PK, skill_id FK | "js" maps to JavaScript, "k8s" to Kubernetes; a table rather than a JSON column so lookups use an index |
+| `student_skills` ✅ V2 | user_id FK, skill_id FK, proficiency (1–5), source (MANUAL/RESUME), created_at | PK(user_id, skill_id), IX(skill_id) |
+| `student_certifications` ✅ V2 | id, user_id FK, name, issuer, issued_on, credential_url | IX(user_id) |
+| `student_preferences` ✅ V2 | user_id PK/FK, expected_ctc_paise, career_goals TEXT, version | — |
+| `student_preferred_roles` / `student_preferred_locations` ✅ V2 | user_id FK, role / location | PK(user_id, value): one row per item (collection tables, ADR-019) |
+| `career_preferences` ✅ V2 | user_id PK/FK, w_salary, w_career_growth, w_learning, w_work_life_balance, w_job_security, w_company_type, w_job_role, w_location, w_tech_stack, w_employment_conditions (TINYINT 0–10), version | CHECK each 0–10 and sum > 0 |
+| `career_preferred_company_types` ✅ V2 | user_id FK, company_type | PK(user_id, company_type), CHECK in the six categories |
 
 ### Gmail and email processing
 | Table | Columns | Keys / indexes |
