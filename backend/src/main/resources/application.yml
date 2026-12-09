@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: placementhub
+  profiles:
+    default: dev
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:placementhub}?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8
+    username: ${DB_USERNAME:placementhub}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    open-in-view: false            # no lazy loading from controllers (see ARCHITECTURE.md)
+    hibernate:
+      ddl-auto: validate           # Flyway owns the schema; Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        type:
+          # Map java.time.Instant to DATETIME(6) (stored as UTC), matching the Flyway schema.
+          preferred_instant_jdbc_type: TIMESTAMP
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  session:
+    jdbc:
+      initialize-schema: never     # tables are created by Flyway V1
+    timeout: 30m
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+    include-message: never
+  servlet:
+    session:
+      cookie:
+        name: SESSION
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+placementhub:
+  security:
+    rate-limit:
+      auth-requests-per-minute: 10
+    login:
+      max-failed-attempts: 5
+      lockout-duration: 15m

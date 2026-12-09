@@ -1,0 +1,23 @@
+# Local development only. Never used in production.
+spring:
+  config:
+    # Reads the repo-root .env (KEY=value lines) when running from backend/.
+    import: optional:file:../.env[.properties]
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: ${SESSION_COOKIE_SECURE:false}   # plain http://localhost
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.placementhub: DEBUG
