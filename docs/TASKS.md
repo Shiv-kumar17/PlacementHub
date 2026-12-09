@@ -35,11 +35,11 @@ Assumes about **15–20 hours per week** alongside coursework. Each phase ends w
 
 ### Phase 1 — Foundation
 - [!] Install JDK 21 LTS — *author*. Builds currently work on the installed JDK 24 (compiles to Java 21 bytecode via `--release 21`), but 21 LTS is the supported target.
-- [!] Install Docker Desktop — *author*. **Blocks:** running the app locally and the 4 MySQL-backed tests (Flyway migration, schema validation, auth flow), which are skipped until then.
+- [x] Docker Desktop — already installed (per-user, 29.10.1). The MySQL-backed tests now run.
 - [~] Repo hygiene: `.gitignore` ✓, `.env.example` ✓, README skeleton ✓ — `.editorconfig`, branch `main` and first commit pending
 - [x] Backend scaffold: Spring Boot 4.1.3, Maven wrapper, web, security, data-jpa, validation, flyway, mysql, actuator, oauth2-client, session-jdbc, springdoc 3.2.1, ULID, ArchUnit
 - [x] `docker-compose.yml` (MySQL 8.4) + `application.yml` / `application-dev.yml` (reads `../.env`)
-- [x] Flyway `V1__identity.sql`: users, audit_events, Spring Session tables — *written, not yet run against MySQL*
+- [x] Flyway `V1__identity.sql`: users, audit_events, Spring Session tables — verified on MySQL 8.4 via Testcontainers
 - [ ] Flyway `V2__profile.sql` + reference data (branches, skills)
 - [x] Common: Problem Details exception handler, ULID public IDs, `Clock` bean, request-ID filter, in-memory rate limiter
 - [ ] Common: JSON logging + PII redaction converter
@@ -52,7 +52,7 @@ Assumes about **15–20 hours per week** alongside coursework. Each phase ends w
 - [ ] Design system primitives: Button, Input, Card, Badge, Skeleton, EmptyState, ErrorState, Toast, Modal
 - [ ] AppShell: collapsible sidebar, topbar, dark mode, responsive nav
 - [ ] Pages: Landing, Login, Register, Onboarding wizard, Profile, Settings (skeleton), Dashboard (placeholder data clearly labeled)
-- [x] Tests (auth): 42 total; **38 passing, 4 skipped without Docker** (last run 2026-12-09)
+- [x] Tests (auth): 42 total, **all 42 passing** with MySQL (last run 2026-12-09)
 - [ ] Tests: cross-user isolation (profile), CGPA/percentage bounds
 - [ ] Docs: SETUP.md, TESTING.md, README update · Git tag `v0.1-foundation`
 

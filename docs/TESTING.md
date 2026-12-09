@@ -20,13 +20,15 @@ Tests that need MySQL use **Testcontainers** and are **skipped automatically whe
 ## Latest recorded run
 | Date | Command | Result |
 |---|---|---|
-| 2026-12-09 | `mvnw test` (JDK 24, no Docker) | 42 tests: **38 passed, 0 failed, 4 skipped** (Docker-dependent) |
+| 2026-12-09 | `mvnw test` (JDK 24, no Docker) | 42 tests: 38 passed, 0 failed, 4 skipped (Docker-dependent) |
+| 2026-12-09 | `mvnw test` (JDK 24, Docker Desktop 29.10.1) | 42 tests: **42 passed, 0 failed, 0 skipped** |
 
-The 4 skipped tests (`PlacementHubApplicationTests.contextLoads` and 3 in `AuthFlowIntegrationTest`) have **never been executed**. Until they are, the V1 migration and the entity-to-schema mapping are **unverified against a real MySQL**.
+The MySQL-backed tests verified the V1 migration and the entity-to-schema mapping against MySQL 8.4. They also caught two bugs that the mocked tests missed: a lock-wait deadlock between registration and the audit write, and a SESSION cookie missing HttpOnly/SameSite outside embedded-server mode. Both are fixed (see DECISIONS.md ADR-016 and ADR-017).
 
 ## Conventions
 - Time-dependent logic takes an injected `Clock`; tests use `MutableClock`.
 - Each web test that hits a rate-limited endpoint uses its own fake client IP, so tests stay independent.
+- Spring Session keeps sessions in MySQL behind the `SESSION` cookie, so integration tests carry that cookie between requests (not `MockHttpSession`), just as a browser does.
 - Known quirk: spring-security-test's `csrf()` post-processor wraps the shared CSRF repository once it has been used. A test that checks the real CSRF cookie therefore runs in a fresh context (`@DirtiesContext`).
 - Every user-owned endpoint gets a cross-user test (user B requests user A's resource and must get 404) as soon as user-owned data exists (profile, from V2).
 

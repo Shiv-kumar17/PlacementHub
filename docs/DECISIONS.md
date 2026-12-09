@@ -70,5 +70,11 @@ Avoids floating-point errors; CGPA boundary comparisons are exact (`7.00 >= 7.00
 ### ADR-015 — `full_name` lives on `users`
 Registration needs a name before any profile exists, and the name is identity data. The `student_profiles` table (V2) will not duplicate it.
 
+### ADR-016 — Audit writes join the caller's transaction (2026-12-09)
+**Context:** `AuditService.record` used `REQUIRES_NEW`. During registration, the new transaction's foreign-key check waited on the caller's uncommitted `users` row while the caller waited for the audit call: a self-deadlock, ending in a lock-wait timeout (HTTP 500). Mocked tests could not catch it; the MySQL integration test did. **Decision:** use `REQUIRED`. **Consequences:** no deadlock; an audit row is kept only if the action it describes commits. Failed-login audits still persist because `login()` itself is not transactional.
+
+### ADR-017 — SESSION cookie attributes set in code (2026-12-09)
+**Context:** Spring Boot 4 applies `server.servlet.session.cookie.*` only when running with an embedded server. In a WAR deployment or MockMvc test it copies the servlet container's defaults, and a test showed `SESSION` being sent **without HttpOnly or SameSite**. **Decision:** a `CookieSerializer` bean (`SessionCookieConfig`) fixes HttpOnly, SameSite=Lax and Path, with Secure driven by config. **Consequences:** cookie security no longer depends on how the app is deployed, and the integration test asserts it.
+
 ### ADR-012 — Evidence-quoted extraction
 The model must return a supporting quote for every extracted field, and the validator rejects quotes that do not appear in the source. This is the main anti-hallucination mechanism.

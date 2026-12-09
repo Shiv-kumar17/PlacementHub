@@ -17,8 +17,15 @@ public class AuditService {
         this.clock = clock;
     }
 
-    /** Runs in its own transaction so an audit record survives a rollback of the caller. */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    /**
+     * Joins the caller's transaction (or starts one if there is none).
+     *
+     * <p>Deliberately NOT {@code REQUIRES_NEW}: when the caller has just inserted the user
+     * (registration), a separate transaction would wait on the foreign key to that
+     * uncommitted row while the caller waits for this method, causing a lock-wait timeout.
+     * Joining also means an event is only kept if the action it describes was committed.
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
     public void record(Long userId, AuditAction action) {
         repository.save(new AuditEvent(userId, action, clock.instant()));
     }

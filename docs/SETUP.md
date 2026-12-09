@@ -17,6 +17,8 @@ Copy-Item .env.example .env
 Edit `.env` and set at least `DB_PASSWORD` and `DB_ROOT_PASSWORD`. `.env` is git-ignored, so never commit it.
 
 ## 2. Start MySQL
+> Docker Desktop is installed per-user here (`%LOCALAPPDATA%\Programs\DockerDesktop`). If `docker` is "not recognized", open a **new** terminal after Docker Desktop has started, or sign out and back in so the PATH updates. The tests don't need the `docker` command because Testcontainers talks to the engine directly.
+
 ```powershell
 docker compose up -d mysql
 ```

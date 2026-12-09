@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,7 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
+import jakarta.servlet.http.Cookie;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -39,24 +40,30 @@ class AuthFlowIntegrationTest {
 
     @Test
     void registerThenMeThenLogoutThenLoginAgain() throws Exception {
-        MockHttpSession session = (MockHttpSession) mvc.perform(post("/api/v1/auth/register")
+        // Spring Session stores the session in MySQL and identifies it by the SESSION cookie,
+        // exactly as a browser would use it, so the test carries that cookie between requests.
+        Cookie sessionCookie = mvc.perform(post("/api/v1/auth/register")
                         .with(csrf()).with(fromIp("10.1.0.1"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerBody("Ravi Kumar", "Ravi.Kumar@Example.edu")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("ravi.kumar@example.edu"))
-                .andReturn().getRequest().getSession(false);
+                .andExpect(cookie().httpOnly("SESSION", true))
+                .andExpect(cookie().sameSite("SESSION", "Lax"))
+                .andReturn().getResponse().getCookie("SESSION");
+        assertThat(sessionCookie).isNotNull();
 
         assertThat(userRepository.findByEmail("ravi.kumar@example.edu"))
                 .get().satisfies(u -> assertThat(u.getPasswordHash()).startsWith("$2a$12$"));
 
-        mvc.perform(get("/api/v1/auth/me").session(session))
+        mvc.perform(get("/api/v1/auth/me").cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Ravi Kumar"));
 
-        mvc.perform(post("/api/v1/auth/logout").session(session).with(csrf()))
+        mvc.perform(post("/api/v1/auth/logout").cookie(sessionCookie).with(csrf()))
                 .andExpect(status().isNoContent());
-        mvc.perform(get("/api/v1/auth/me").session(session))
+        // The old cookie must be useless after logout: the session row is gone server-side.
+        mvc.perform(get("/api/v1/auth/me").cookie(sessionCookie))
                 .andExpect(status().isUnauthorized());
 
         mvc.perform(post("/api/v1/auth/login").with(csrf()).with(fromIp("10.1.0.1"))
