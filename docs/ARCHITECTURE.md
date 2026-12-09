@@ -165,13 +165,16 @@ PlacementHub/
     ├── package.json, vite.config.ts, tailwind config, tsconfig.json
     ├── Dockerfile, nginx.conf
     └── src/
-        ├── main.tsx, App.tsx, router.tsx
-        ├── api/               # axios instance (withCredentials, XSRF), typed endpoint clients
-        ├── components/ui/     # Button, Card, Badge, Skeleton, EmptyState, Toast, Modal, Table
-        ├── components/layout/ # AppShell, Sidebar, Topbar, ThemeToggle
-        ├── features/          # one folder per page area: opportunities/, companies/, tracker/...
-        ├── hooks/, lib/, types/
-        └── styles/
+        ├── main.tsx           # providers: TanStack Query, Theme, Toast, Router
+        ├── index.css          # Tailwind v4 + brand theme tokens
+        ├── api/               # client.ts (axios, CSRF), errors.ts (ApiError), types.ts, endpoints.ts, queries.ts (hooks)
+        ├── routes/            # router.tsx, guards.tsx (RequireAuth, RequireProfile, RedirectIfSignedIn)
+        ├── components/ui/     # Button, Field, Card, Badge, Skeleton, Spinner, Alert, EmptyState, Toast
+        ├── components/layout/ # AppShell, Sidebar, navigation.ts, ThemeToggle, PageHeader
+        ├── features/          # one folder per area: profile/ (forms) now; opportunities/, companies/... later
+        ├── pages/             # route components (Landing, auth/, Onboarding, Dashboard, Profile, Settings)
+        ├── theme/, lib/       # ThemeProvider; format (money, safe redirects), storage, debounce
+        └── test/              # Vitest setup + render helpers
 ```
 
 ## 6. Runtime concerns
@@ -189,8 +192,10 @@ PlacementHub/
 ## 7. Frontend architecture
 
 - **Routing:** React Router (data router) with an authenticated `AppShell` layout route.
-- **Server state:** a light wrapper around Axios with hooks. *Recommendation:* add **TanStack Query** for caching, retries and pagination. This is one dependency beyond the stated stack and needs your approval (ADR-010).
-- **Forms:** controlled forms with a small validation helper. React Hook Form + Zod is optional (also ADR-010).
+- **Server state:** **TanStack Query** (approved, ADR-021) over typed Axios endpoint functions. Query keys live in `api/queries.ts`; mutations update or invalidate the cache. Only transient errors (network, 5xx) are retried.
+- **Forms:** plain controlled forms. The backend is the single source of validation rules; forms add native constraints for quick feedback and map `ApiError.fieldErrors` (from Problem Details) onto inputs with `aria-invalid`/`aria-describedby`. A form is remounted with `key={version}` to load fresh data, and sends `version` so a stale save gets 409 ("Load latest") instead of overwriting.
+- **Guards are UX only:** hiding a route never protects data. The API enforces every rule. `?next=` redirects pass through `safeRedirectPath` (same-site paths only).
+- **Honesty in the UI:** modules that aren't built are shown disabled with a "Soon" badge, and the dashboard shows only the student's real data plus empty states.
 - **Theme:** Tailwind `dark:` class strategy, with the preference stored in `localStorage` and in the user settings.
 - **Security:** no tokens in JS. Requests use cookies with `withCredentials`, and Axios reads the `XSRF-TOKEN` cookie automatically.
 
@@ -198,7 +203,7 @@ PlacementHub/
 
 ```
 Public:   /  (landing)   /login   /register   /privacy   /terms
-Onboard:  /onboarding/{profile|academics|skills|preferences|gmail}
+Onboard:  /onboarding  (wizard: academics → skills → preferences; Gmail step added in Phase 2)
 App shell (sidebar, collapsible):
   Dashboard           /app
   Opportunities       /app/opportunities           → /app/opportunities/:id

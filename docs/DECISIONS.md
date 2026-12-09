@@ -85,5 +85,12 @@ Preferred roles, locations and company types are stored as one row per item (`@E
 ### ADR-020 — Optimistic concurrency with client-supplied `version` (2026-12-09)
 Editable resources return a `version` (JPA `@Version`). A PUT may send it back; if the stored version is newer the API answers **409** instead of silently overwriting (two-tab "lost update"). A `version` of `null` on the entity means "not saved yet", which also lets Spring Data persist rows whose id we assign ourselves (the user id) without a needless SELECT. Concurrent writes that slip past this check are caught by Hibernate's version check and also mapped to 409.
 
+### ADR-021 — Frontend stack and pinned versions (2026-12-09)
+**ADR-010 resolved:** the author approved **TanStack Query** for server state. React Hook Form and Zod are *not* added; forms are small controlled components that map server Problem Details field errors onto inputs, so validation rules live in one place (the backend).
+**Pinned versions** (exact, each at least two weeks old when chosen): Vite 8.3.8, React 19.3.1, TypeScript **6.0.3**, React Router **7.18.7**, TanStack Query 5.108.4, Axios 1.21.1, Tailwind CSS 4.3.5, Lucide 1.80.0, Recharts 3.11.1. Testing: Vitest 5.1.2, Testing Library, jsdom. Lint: ESLint 10 with typescript-eslint.
+- **Not TypeScript 7:** typescript-eslint 8.74 supports TypeScript below 6.1 only.
+- **Not React Router 8:** it requires Node ≥ 22.22; the dev machine has 22.17. 7.x has the same data-router API.
+**Dev setup:** the Vite dev server proxies `/api` to Spring Boot, so the browser sees one origin, the same as production (ARCHITECTURE.md §8). Cookies stay first-party and no CORS configuration is needed.
+
 ### ADR-012 — Evidence-quoted extraction
 The model must return a supporting quote for every extracted field, and the validator rejects quotes that do not appear in the source. This is the main anti-hallucination mechanism.

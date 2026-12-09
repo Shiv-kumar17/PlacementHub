@@ -36,26 +36,36 @@ Assumes about **15–20 hours per week** alongside coursework. Each phase ends w
 ### Phase 1 — Foundation
 - [!] Install JDK 21 LTS — *author*. Builds currently work on the installed JDK 24 (compiles to Java 21 bytecode via `--release 21`), but 21 LTS is the supported target.
 - [x] Docker Desktop — already installed (per-user, 29.10.1). The MySQL-backed tests now run.
-- [~] Repo hygiene: `.gitignore` ✓, `.env.example` ✓, README skeleton ✓ — `.editorconfig`, branch `main` and first commit pending
+- [x] Repo hygiene: `.gitignore`, `.env.example`, README, `.editorconfig`, branch `main` with commits
 - [x] Backend scaffold: Spring Boot 4.1.3, Maven wrapper, web, security, data-jpa, validation, flyway, mysql, actuator, oauth2-client, session-jdbc, springdoc 3.2.1, ULID, ArchUnit
 - [x] `docker-compose.yml` (MySQL 8.4) + `application.yml` / `application-dev.yml` (reads `../.env`)
 - [x] Flyway `V1__identity.sql`: users, audit_events, Spring Session tables — verified on MySQL 8.4 via Testcontainers
 - [x] Flyway `V2__catalog_and_profile.sql` + repeatable `R__reference_data.sql` (22 branches, ~90 skills, ~65 aliases), verified on MySQL 8.4
 - [x] Common: Problem Details exception handler, ULID public IDs, `Clock` bean, request-ID filter, in-memory rate limiter
-- [ ] Common: JSON logging + PII redaction converter
+- [x] Common: logging with PII redaction (`common/logging`): readable redacted logs in `dev`, one-line JSON everywhere else (`logback-spring.xml`, no new dependency); MDC `requestId` + internal `userId`; 6 unit tests; JSON mode checked on a real start-up
 - [x] Security config: server-side session, SPA CSRF cookie, security headers (CSP, frame deny, referrer), JSON 401/403, auth rate limit
 - [x] Auth: register / login / logout / me + BCrypt(12) + password policy + 5-strike 15-min lockout + audit events
-- [ ] Google sign-in (OAuth2 login) — needs a Google Cloud project (author)
+- [!] Google sign-in (OAuth2 login) — **blocked**: needs a Google Cloud project and OAuth client from the author. Email/password sign-in is complete. Can also move to Phase 2 alongside the Gmail connection, which needs the same project
 - [x] Profile, certifications, skills, preferences, career-weights APIs + `catalog` module (branches, skill search) + validation + optimistic versions
 - [ ] Publish a `StudentProfileChanged` event for eligibility recalculation (when the eligibility engine lands, Phase 2)
 - [x] ArchUnit module-boundary test
-- [ ] Frontend scaffold: Vite + React + TS + Tailwind + Router + Axios + Lucide + Recharts
-- [ ] Design system primitives: Button, Input, Card, Badge, Skeleton, EmptyState, ErrorState, Toast, Modal
-- [ ] AppShell: collapsible sidebar, topbar, dark mode, responsive nav
-- [ ] Pages: Landing, Login, Register, Onboarding wizard, Profile, Settings (skeleton), Dashboard (placeholder data clearly labeled)
+- [x] Frontend scaffold: Vite 8 + React 19 + TS 6 + Tailwind 4 + React Router 7 + TanStack Query 5 + Axios + Lucide + Recharts (installed, first chart in Phase 5) — ADR-021
+- [x] API client: same-origin `/api` proxy, CSRF cookie→header with one retry on 403, Problem Details → `ApiError` with per-field errors
+- [x] Design system primitives: Button, TextField/SelectField/TextAreaField, Card, Badge, Skeleton, Spinner, Alert (used as the error state), EmptyState, Toast
+- [ ] Modal/dialog primitive — not needed yet; add with the first confirm-delete flow
+- [x] AppShell: collapsible sidebar (remembered), mobile drawer (Esc closes), topbar, light/dark/system theme, skip link; unbuilt modules shown disabled with "Soon"
+- [x] Pages: Landing (honest per-feature status), Login, Register, Onboarding wizard (academics → skills → preferences), Profile (4 tabs), Settings, Dashboard (real profile data + empty states, no placeholder numbers), 404
+- [x] Route guards: RequireAuth (`?next=` with open-redirect protection), RequireProfile → onboarding, RedirectIfSignedIn
+- [x] Session-expiry handling: any 401 marks the user signed out, so the guard redirects to login and keeps the page (found in the Phase 1 review; test + browser check)
+- [x] Frontend tests: 29 Vitest tests (28 earlier +1 session expiry) (client CSRF/retry/errors, guards, login errors, profile form field errors + 409, money/redirect helpers, theme), all passing; lint, typecheck and production build clean (2026-12-09)
+- [x] Verified in a browser against the real backend + MySQL: register → onboarding (server validation shown inline) → dashboard → priorities save → sign out → sign in back to the requested page; mobile layout and dark/light (2026-12-09)
+- [ ] Production CSP: add a hash for the inline theme script in `index.html` when the deployment config is written
 - [x] Tests (auth): 42 total, **all 42 passing** with MySQL (last run 2026-12-09)
 - [x] Tests: cross-user isolation (profile, skills), CGPA/percentage bounds, invalid academic profiles — 95 total, all passing (2026-12-09)
-- [ ] Docs: SETUP.md, TESTING.md, README update · Git tag `v0.1-foundation`
+- [x] Docs: SETUP.md, TESTING.md (incl. the **Phase 1 manual verification checklist**), README updated for the frontend
+- [x] Phase 1 checks (2026-12-09): backend `mvnw verify` **101/101 passed** (MySQL via Testcontainers); frontend 29/29 passed, lint 0 problems, typecheck and build clean
+- [ ] **Author review**: walk through the manual checklist in TESTING.md and sign off. Phase 2 does not start before this
+- [ ] Git tag `v0.1-foundation` (after Google sign-in and log redaction)
 
 ### Phase 2 — Core placement automation
 - [ ] Synthetic email corpus (50 `.eml` files incl. edge cases) + expected JSON

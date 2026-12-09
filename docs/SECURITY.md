@@ -37,6 +37,7 @@
 - **CSRF:** Spring Security `CookieCsrfTokenRepository` (an `XSRF-TOKEN` cookie readable by JS) plus the `X-XSRF-TOKEN` header, which Axios sends automatically. This applies to all non-GET requests. The OAuth callback is protected by the `state` parameter and PKCE.
 - **CORS:** in production the app runs on a single origin, so CORS is **disabled**. In development the Vite proxy is used. If a separate origin is ever needed, use an explicit allow-list with no wildcard when credentials are sent.
 - **Headers:** `Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; frame-ancestors 'none'; object-src 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS in production.
+- **Inline theme script:** `frontend/index.html` has one small inline script that applies the saved dark/light theme before the first paint (this avoids a white flash). In production, the CSP served with `index.html` must allow it with a `script-src 'self' 'sha256-…'` hash of that exact script, never `'unsafe-inline'`. Recompute the hash whenever the script changes. (Tracked in TASKS.md.)
 
 ## 5. Google OAuth token handling
 1. Gmail access is **incremental authorization**, a separate consent from login. The scope is `https://www.googleapis.com/auth/gmail.readonly` with `access_type=offline` and `prompt=consent`, using `state` + PKCE.
@@ -84,6 +85,7 @@ In the MVP, a token-bucket limiter keyed by IP (for auth) or by user ID (for syn
 - A redaction converter masks email addresses, token-like strings, `Authorization` headers and long base64 strings.
 - Email bodies, resume text and AI prompts/outputs are **never** logged. Only IDs, counts and latency are logged.
 - `audit_events` records security-relevant actions with no content.
+- **Implementation (Phase 1):** `common/logging/LogRedactor` is applied to every message, MDC value and stack trace. In `dev`, logs use Boot's readable layout through `%redactedMsg`/`%redactedEx`; every other profile writes one JSON object per line (`RedactingJsonLogFormatter`). Both are wired in `logback-spring.xml`. `UserIdMdcFilter` adds the internal numeric user id (never the email address).
 
 ## 12. User rights
 - **Export:** `GET /me/export` returns JSON of all the user's data.
