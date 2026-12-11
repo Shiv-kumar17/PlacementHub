@@ -82,20 +82,21 @@ Stack traces, SQL and upstream error bodies are never returned.
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/emails/upload` | multipart `.eml` (fallback path) → 202 |
-| POST | `/emails/paste` | `{ subject, sender, body }` → 202 |
-| GET | `/emails?classification=&status=` | Processed emails list (metadata) |
-| GET | `/emails/{id}` | Sanitized text body + attachments + extraction status |
+| POST | `/emails/paste` | ✅ `{ subject?, sender?, body, sample? }` → **201** with the result (opportunities created or matched, validator findings); **200** if the same email was already added. 20/hour per student (ADR-022) |
+| GET | `/emails?classification=&status=` | ✅ (no filters yet; latest 100) Processed emails list (metadata) |
+| GET | `/emails/{id}` | ✅ (no attachments yet) Sanitized text body + attachments + extraction status |
 | POST | `/emails/{id}/reprocess` | Re-run extraction (rate limited) |
 
 ### Opportunities and eligibility
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/opportunities?status=&eligibility=&employmentType=&q=&deadlineFrom=&deadlineTo=&page=&sort=` | List (projection with company, verdict, app status) |
-| GET | `/opportunities/{id}` | Full detail incl. requirements, rounds, sources, overrides |
-| PATCH | `/opportunities/{id}` | Student corrections (JSON Merge Patch on allowed fields) → creates overrides |
-| GET | `/opportunities/{id}/history` | Change events (deadline changes, cancellations) |
-| GET | `/opportunities/{id}/eligibility` | Verdict + per-rule results |
-| POST | `/eligibility/recalculate` | Force a recalculation for all my opportunities → 202 |
+| GET | `/opportunities?status=&eligibility=&employmentType=&q=&deadlineFrom=&deadlineTo=&page=&sort=` | ✅ (no filters or paging yet; the UI filters) List; verdicts come from `GET /eligibility` (ADR-022) |
+| GET | `/opportunities/{id}` | ✅ (no rounds/overrides yet) Full detail incl. requirements, evidence quotes, unknown fields, sources |
+| PATCH | `/opportunities/{id}` | ✅ Student corrections: JSON Merge Patch (`application/merge-patch+json`) on 19 allowed fields + required `version` → updated detail with `overriddenFields`; 400 lists every invalid field; 409 if stale (ADR-024) |
+| GET | `/opportunities/{id}/history` | ✅ Change events (deadline changes, cancellations, notices); also in the detail response as `history` |
+| GET | `/opportunities/{id}/eligibility` | ✅ Verdict + per-rule results (PASS / FAIL / UNKNOWN / NOT_STATED) |
+| GET | `/eligibility` | ✅ `[{ opportunityId, verdict }]` for all my opportunities |
+| POST | `/eligibility/recalculate` | ✅ Force a recalculation for all my opportunities → 200 `{ evaluated }` (synchronous) |
 
 ### Companies, reviews, career growth
 | Method | Path | Purpose |

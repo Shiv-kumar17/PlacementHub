@@ -4,7 +4,7 @@
 
 PlacementHub reads a student's college inbox (read-only, with consent) and turns placement emails into structured opportunities. It checks eligibility deterministically, adds company and location context, recommends opportunities with an explainable weighted model, and tracks applications end to end.
 
-> 🚧 **Status: Phase 1 — foundation in progress.** Working today: email/password accounts (server-side sessions, CSRF, lockout), the student profile (academics, skills, preferences, career priorities) and a React app to sign up, onboard and edit it. Email sync, eligibility and recommendations are not built yet. See [docs/TASKS.md](docs/TASKS.md) for progress.
+> 🚧 **Status: Phase 2 in progress.** Working today: email/password accounts, the student profile, and **pasting a placement email** to get a structured opportunity with an explained, rule-based eligibility verdict (every value quoted from the email). Gmail sync, a real LLM provider and recommendations are not built yet. See [docs/TASKS.md](docs/TASKS.md) for progress.
 
 ## Documentation
 | Doc | Contents |

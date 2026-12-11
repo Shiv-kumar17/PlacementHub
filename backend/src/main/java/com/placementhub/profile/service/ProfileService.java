@@ -14,6 +14,9 @@ import com.placementhub.profile.repository.StudentProfileRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import com.placementhub.profile.event.StudentProfileChanged;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,21 +33,28 @@ public class ProfileService {
     private final CertificationRepository certificationRepository;
     private final CatalogService catalogService;
     private final ProfileRules rules;
+    private final ApplicationEventPublisher events;
 
     public ProfileService(StudentProfileRepository profileRepository, CertificationRepository certificationRepository,
-            CatalogService catalogService, ProfileRules rules) {
+            CatalogService catalogService, ProfileRules rules, ApplicationEventPublisher events) {
         this.profileRepository = profileRepository;
         this.certificationRepository = certificationRepository;
         this.catalogService = catalogService;
         this.rules = rules;
+        this.events = events;
     }
 
     /** @throws Errors.NotFound until the student has saved a profile (the frontend then shows onboarding) */
     @Transactional(readOnly = true)
     public ProfileResponse get(Long userId) {
-        StudentProfile profile = profileRepository.findById(userId)
-                .orElseThrow(() -> new Errors.NotFound("You have not created your profile yet."));
-        return ProfileResponse.from(profile, catalogService.branchName(profile.getBranchCode()));
+        return find(userId).orElseThrow(() -> new Errors.NotFound("You have not created your profile yet."));
+    }
+
+    /** For other modules (e.g. eligibility): empty until the student has saved a profile. */
+    @Transactional(readOnly = true)
+    public Optional<ProfileResponse> find(Long userId) {
+        return profileRepository.findById(userId)
+                .map(profile -> ProfileResponse.from(profile, catalogService.branchName(profile.getBranchCode())));
     }
 
     @Transactional
@@ -75,6 +85,7 @@ public class ProfileService {
                 request.historicalBacklogs(),
                 request.timezone() == null || request.timezone().isBlank() ? DEFAULT_TIMEZONE : request.timezone().trim()));
         profile = profileRepository.saveAndFlush(profile);
+        events.publishEvent(new StudentProfileChanged(userId)); // eligibility recalculates in this transaction
         return ProfileResponse.from(profile, catalogService.branchName(branchCode));
     }
 

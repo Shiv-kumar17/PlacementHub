@@ -17,6 +17,7 @@
 		<java.version>21</java.version>
 		<springdoc.version>3.2.1</springdoc.version>
 		<ulid-creator.version>5.2.4</ulid-creator.version>
+		<jsoup.version>1.24.1</jsoup.version>
 		<archunit.version>1.5.1</archunit.version>
 	</properties>
 	<dependencies>
@@ -65,6 +66,12 @@
 			<groupId>com.github.f4b6a3</groupId>
 			<artifactId>ulid-creator</artifactId>
 			<version>${ulid-creator.version}</version>
+		</dependency>
+		<!-- Safe HTML -> text for email bodies (ADR-009). -->
+		<dependency>
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+			<version>${jsoup.version}</version>
 		</dependency>
 
 		<dependency>

@@ -20,6 +20,7 @@ cd frontend; npm test; npm run lint; npm run build
 | Web slice | `@WebMvcTest` + Spring Security test | HTTP contract: status codes, validation, CSRF, error format, headers, rate limits | `AuthControllerWebMvcTest` |
 | Architecture | ArchUnit | Module boundaries (ARCHITECTURE.md §1) | `ArchitectureTest` |
 | Integration | `@SpringBootTest` + Testcontainers MySQL 8.4 | Flyway migrations, Hibernate schema validation, full request flow | `PlacementHubApplicationTests`, `AuthFlowIntegrationTest` |
+| Extraction | Synthetic fictional emails in `src/test/resources/emails` + fabricated "model output" | The reader finds stated facts and nothing else; the validator drops values without a real quote, numbers not in their quote, out-of-range values and non-http links | `ExtractionPipelineTest`, `ExtractionValidatorTest` |
 | Frontend unit/component | Vitest + jsdom + Testing Library + user-event | API client (CSRF fetch, 403 retry, Problem Details → field errors), route guards, forms showing server errors on the right inputs, helpers | `client.test.ts`, `guards.test.tsx`, `ProfileForm.test.tsx` |
 | E2E (Phase 6) | Playwright | User journeys in a browser | — |
 
@@ -31,6 +32,16 @@ cd frontend; npm test; npm run lint; npm run build
 | 2026-12-09 | `mvnw test`, after the profile slice | 95 tests: **95 passed, 0 failed, 0 skipped** |
 | 2026-12-09 | `mvnw verify`, after log redaction | 101 tests: **101 passed, 0 failed, 0 skipped** |
 | 2026-12-09 | `npm test`, after the session-expiry fix | 29 tests in 7 files: **29 passed, 0 failed**; lint, typecheck and build clean |
+| 2026-12-11 | `mvnw clean verify` after the correction form | **167 passed, 0 failed, 0 skipped** (+7 `CorrectionIntegrationTest`) |
+| 2026-12-11 | `npm test` after the correction form | 38 tests in 10 files: **38 passed**; typecheck and lint clean (run from PowerShell: the Bash tool's sandbox sees a partial `node_modules`) |
+| 2026-12-11 | Manual browser check, corrections | Edit details → CGPA cut-off 8.5 → "Edited by you", original quote kept as "What the email said", verdict recalculated to Not eligible; set back to 7.0 → Eligible criteria met again |
+| 2026-12-11 | `mvnw verify` after follow-up handling | **160 passed, 0 failed, 0 skipped** (+3 reader tests, +6 `FollowUpIntegrationTest`) |
+| 2026-12-11 | `npm test` after follow-up handling | 34 tests: **34 passed**; lint 0 problems; build OK |
+| 2026-12-11 | Manual browser check, follow-ups | Pasted a deadline extension for the sample drive → "Deadline updated", detail shows the new date, "Changed from …" and an Updates entry. No console errors |
+| 2026-12-11 | `mvnw verify`, full suite after Phase 2 slice 1 | **151 passed, 0 failed, 0 skipped** (MySQL 8.4 via Testcontainers) |
+| 2026-12-11 | Manual browser check, Phase 2 slice 1 | Sample email → opportunity → detail with per-rule reasons, "From the email" quotes, demo badge, link confirmation; saving the profile recalculated the verdict live. No JavaScript errors |
+| 2026-12-11 | Phase 2 slice 1, backend (targeted) | New unit tests **44 passed** (extraction pipeline 7, validator 10, normalizer 5, branch matcher 5, eligibility engine 14, architecture 3); `EmailToEligibilityIntegrationTest` **9 passed** on MySQL 8.4. **The full `mvnw verify` suite has not been re-run since** (Docker Desktop was stopped); profile code changed only to publish events |
+| 2026-12-11 | `npm test` after Phase 2 slice 1 | 33 tests in 9 files: **33 passed**; lint 0 problems; build OK |
 | 2026-12-09 | `npm test` (frontend, Node 22) | 28 tests in 6 files: **28 passed, 0 failed**; `npm run lint` 0 problems; `npm run build` OK |
 | 2026-12-09 | Manual browser check (Vite + backend + MySQL) | register → onboarding (inline server validation) → dashboard → save priorities → sign out → sign in returns to the requested page; mobile 375 px and light/dark. Found and fixed a 4 px horizontal overflow on the mobile dashboard |
 
@@ -41,6 +52,7 @@ The MySQL-backed tests verified the V1 migration and the entity-to-schema mappin
 - Each web test that hits a rate-limited endpoint uses its own fake client IP, so tests stay independent.
 - Spring Session keeps sessions in MySQL behind the `SESSION` cookie, so integration tests carry that cookie between requests (not `MockHttpSession`), just as a browser does.
 - Known quirk: spring-security-test's `csrf()` post-processor wraps the shared CSRF repository once it has been used. A test that checks the real CSRF cookie therefore runs in a fresh context (`@DirtiesContext`).
+- **Don't run backend tests while the dev server (`mvnw spring-boot:run`) is running**: both use `backend/target`, and the build can leave a class file missing (`NoClassDefFoundError`). Stop the server or use `./mvnw clean verify`.
 - Frontend tests mock `api/endpoints` (or the Axios adapter) instead of the network, and query the DOM by label and role, the way a screen-reader user would. A required field's label includes `*`, so match it with a regex (`/^Email/`).
 - Every user-owned endpoint gets a cross-user test (user B requests user A's resource and must get 404) as soon as user-owned data exists (profile, from V2).
 

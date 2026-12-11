@@ -15,6 +15,8 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.placementhub.profile.event.StudentSkillsChanged;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,10 +29,13 @@ public class StudentSkillService {
 
     private final StudentSkillRepository repository;
     private final CatalogService catalogService;
+    private final ApplicationEventPublisher events;
 
-    public StudentSkillService(StudentSkillRepository repository, CatalogService catalogService) {
+    public StudentSkillService(StudentSkillRepository repository, CatalogService catalogService,
+            ApplicationEventPublisher events) {
         this.repository = repository;
         this.catalogService = catalogService;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -77,6 +82,7 @@ public class StudentSkillService {
         repository.saveAll(proficiencyBySkill.entrySet().stream()
                 .map(e -> new StudentSkill(userId, e.getKey(), e.getValue(), SkillSource.MANUAL))
                 .toList());
+        events.publishEvent(new StudentSkillsChanged(userId)); // mandatory-skill rules depend on this list
         return list(userId);
     }
 }

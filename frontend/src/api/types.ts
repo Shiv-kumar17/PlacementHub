@@ -142,3 +142,187 @@ export interface CareerWeightsRequest extends CareerWeightValues {
   preferredCompanyTypes: CompanyCategory[];
   version?: number | null;
 }
+
+// ------------------------------------------------------------ emails (Phase 2)
+
+export type EmailCategory =
+  | "NEW_OPPORTUNITY"
+  | "INTERNSHIP"
+  | "REGISTRATION_REMINDER"
+  | "SHORTLIST"
+  | "ONLINE_ASSESSMENT"
+  | "INTERVIEW_SCHEDULE"
+  | "RESULT"
+  | "DEADLINE_CHANGE"
+  | "CANCELLATION"
+  | "UNRELATED";
+
+export type ProcessingStatus = "SKIPPED" | "PENDING_EXTRACTION" | "EXTRACTED" | "FAILED" | "NEEDS_REVIEW";
+
+export interface PasteEmailRequest {
+  subject?: string;
+  sender?: string;
+  body: string;
+  /** The built-in fictional sample: results are flagged as demo data. */
+  sample?: boolean;
+}
+
+export interface OpportunityRef {
+  id: string;
+  companyName: string;
+  title: string | null;
+  created: boolean;
+  /** What a follow-up email did to it: "Deadline updated", "Marked cancelled", "Update linked". */
+  change: string | null;
+}
+
+/** A value the validator dropped or an assumption it made, and why. */
+export interface ExtractionIssue {
+  opportunityIndex: number;
+  field: string;
+  code: string;
+  message: string;
+}
+
+export interface IngestionResult {
+  emailId: string;
+  status: ProcessingStatus;
+  category: EmailCategory | null;
+  duplicate: boolean;
+  message: string;
+  opportunities: OpportunityRef[];
+  issues: ExtractionIssue[];
+}
+
+// ------------------------------------------------------------ opportunities
+
+export type EmploymentType = "FULL_TIME" | "INTERNSHIP" | "INTERN_PPO";
+export type OpportunityStatus = "OPEN" | "CLOSED" | "CANCELLED" | "COMPLETED";
+
+export interface CompanyRef {
+  id: string;
+  name: string;
+  demo: boolean;
+}
+
+export interface OpportunitySummary {
+  id: string;
+  company: CompanyRef;
+  title: string | null;
+  employmentType: EmploymentType | null;
+  ctc: Money | null;
+  stipendMonthly: Money | null;
+  registrationDeadline: string | null;
+  deadlineTimeStated: boolean;
+  status: OpportunityStatus;
+  demo: boolean;
+  createdAt: string;
+}
+
+export interface Requirements {
+  minCgpa: number | null;
+  minClass10Pct: number | null;
+  minClass12Pct: number | null;
+  maxActiveBacklogs: number | null;
+  maxHistoricalBacklogs: number | null;
+  allBranches: boolean;
+  eligibleBranches: { code: string; name: string }[];
+  unmatchedBranches: string[];
+  gradYears: number[];
+  mandatorySkills: string[];
+  preferredSkills: string[];
+  extraConditions: string | null;
+}
+
+export interface OpportunitySource {
+  emailId: string;
+  subject: string | null;
+  relation: "CREATED" | "DUPLICATE" | "UPDATED_DEADLINE" | "CANCELLED" | "OTHER";
+  receivedAt: string;
+}
+
+export interface OpportunityDetail extends OpportunitySummary {
+  compensationRaw: string | null;
+  deadlineTimezoneStated: boolean;
+  registrationUrl: string | null;
+  bondDetails: string | null;
+  requirements: Requirements;
+  /** Field name → the exact quote from the email the value was read from. */
+  evidence: Record<string, string>;
+  /** Fields the email did not state. Shown as "not mentioned", never as 0. */
+  unknownFields: string[];
+  sources: OpportunitySource[];
+  /** Changes made by follow-up emails, oldest first. */
+  history: HistoryItem[];
+  /** Fields the student corrected; later emails never overwrite them. */
+  overriddenFields: string[];
+  /** Send back with a correction; a stale version gets 409. */
+  version: number;
+}
+
+/**
+ * A correction (JSON Merge Patch): include only the fields that change; `null` clears one.
+ * Money is { amountPaise, currency }; the deadline is ISO-8601 with an offset.
+ */
+export type OpportunityCorrection = Partial<{
+  title: string | null;
+  employmentType: EmploymentType | null;
+  ctc: Money | null;
+  stipendMonthly: Money | null;
+  registrationDeadline: string | null;
+  registrationUrl: string | null;
+  bondDetails: string | null;
+  status: OpportunityStatus;
+  minCgpa: number | null;
+  minClass10Pct: number | null;
+  minClass12Pct: number | null;
+  maxActiveBacklogs: number | null;
+  maxHistoricalBacklogs: number | null;
+  allBranches: boolean;
+  eligibleBranches: string[];
+  gradYears: number[];
+  mandatorySkills: string[];
+  preferredSkills: string[];
+  extraConditions: string | null;
+}> & { version: number };
+
+export type HistoryType =
+  | "DEADLINE_CHANGED"
+  | "CANCELLED"
+  | "SHORTLIST_NOTICE"
+  | "ASSESSMENT_NOTICE"
+  | "INTERVIEW_NOTICE"
+  | "RESULT_NOTICE";
+
+export interface HistoryItem {
+  type: HistoryType;
+  /** For DEADLINE_CHANGED: ISO-8601 instants. */
+  oldValue: string | null;
+  newValue: string | null;
+  emailId: string | null;
+  emailSubject: string | null;
+  at: string;
+}
+
+// ------------------------------------------------------------ eligibility
+
+export type Verdict = "ELIGIBLE" | "NOT_ELIGIBLE" | "UNCERTAIN";
+export type RuleOutcome = "PASS" | "FAIL" | "UNKNOWN" | "NOT_STATED";
+
+export interface RuleResult {
+  rule: string;
+  outcome: RuleOutcome;
+  reason: string;
+}
+
+export interface EligibilityExplanation {
+  opportunityId: string;
+  verdict: Verdict;
+  rules: RuleResult[];
+  computedAt: string;
+}
+
+export interface VerdictSummary {
+  opportunityId: string;
+  verdict: Verdict;
+}

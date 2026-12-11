@@ -1,0 +1,16 @@
+Subject: Summer Internship Opportunity | Orbitron Systems | SDE Intern
+From: tnp@college.example.test
+
+Hello everyone,
+
+Orbitron Systems is hiring interns for a 6-month summer internship with a PPO opportunity based on performance.
+
+Position: SDE Intern
+Stipend: Rs. 25k per month
+Eligibility: CGPA 7.5 and above, maximum 1 active backlog
+Eligible branches: CSE/IT/ECE
+Passing out year: 2027 / 2028
+Required skills: Python, problem solving, basic knowledge of SQL
+
+Apply by 18th Dec, 11:59 PM.
+Application link: https://careers.example.test/orbitron/apply?src=campus

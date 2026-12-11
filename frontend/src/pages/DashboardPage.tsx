@@ -1,16 +1,16 @@
-import { CheckCircle2, Circle, GraduationCap, Inbox, Mail, type LucideIcon } from "lucide-react";
+import { CheckCircle2, Circle, GraduationCap, Mail, type LucideIcon } from "lucide-react";
+import { OpportunitiesOverview } from "../features/opportunities/OpportunitiesOverview";
 import { Link } from "react-router";
 import { useCurrentUser, usePreferences, useProfile, useStudentSkills } from "../api/queries";
 import { PageHeader } from "../components/layout/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { buttonClasses } from "../components/ui/buttonClasses";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
-import { EmptyState } from "../components/ui/EmptyState";
 import { Skeleton } from "../components/ui/Skeleton";
 import { formatLpa } from "../lib/format";
 
 /**
- * Dashboard for Phase 1. It shows only real data (the student's own profile) and honest
+ * Dashboard. It shows only real data (the student's profile and the opportunities from their emails) and honest
  * empty states for features that don't exist yet; no placeholder numbers.
  */
 export function DashboardPage() {
@@ -28,17 +28,7 @@ export function DashboardPage() {
       <PageHeader title={`Hi${firstName ? `, ${firstName}` : ""}`} description="Here's where your placement journey stands." />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader
-            title="Opportunities"
-            description="Drives detected from your placement emails will appear here."
-          />
-          <EmptyState
-            icon={<Inbox className="size-6" aria-hidden="true" />}
-            title="No opportunities yet"
-            description="Email sync and AI extraction are the next milestone (Phase 2). Once you connect your college inbox, new drives and your eligibility will show up here automatically."
-          />
-        </Card>
+        <OpportunitiesOverview />
 
         <Card>
           <CardHeader title="Your academics" action={<Link to="/app/profile" className={buttonClasses("ghost", "sm")}>Edit</Link>} />

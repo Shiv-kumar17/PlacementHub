@@ -81,6 +81,10 @@ Implementations: `MockAiProvider` (rules and regex, deterministic, no network, t
 ```
 **The `evidence` quotes are key to the "never invent" rule.** The validator checks that each evidence quote actually appears in the source text (after whitespace normalization). If it does not, the field is nulled and flagged as `UNSUPPORTED_BY_SOURCE`. This is how hallucinated values get caught automatically.
 
+### 3.3a The rule-based reader today (`MockAiProvider`, `mock-rules-v1`)
+The default provider is a set of regular expressions tuned to common Indian placement-cell phrasing: `Company:`/`Role:` lines and "X is visiting… for the role of Y" sentences, `CTC: 12 LPA` / `₹6,50,000 per annum` / `Stipend: 25k per month`, `CGPA 7.0 and above`, `60% in 10th and 12th`, backlog rules, branch lists, `Batch: 2027`, skill lists and deadlines such as `15th Dec, 6 PM` (no year → the next such date; no zone → IST, flagged). One email may list several companies (`Company:` sections share the lines before the first one).
+**Known limits:** criteria written as prose ("should not have scored below seven"), tables flattened into odd text, CTC ranges (the lower bound is taken and the raw text kept), and unusual wording are missed and stay **unknown**, never guessed. Follow-up emails: for a deadline change the reader extracts the new date (preferring the date after "extended to"); which opportunity it applies to is decided by deterministic matching in the opportunity module (ADR-023).
+
 ### 3.4 Evaluation
 A 50-email synthetic gold set in `test/resources/emails` with expected JSON. A test harness reports field-level precision and recall for each provider. Numbers are reported only after they have actually been measured.
 

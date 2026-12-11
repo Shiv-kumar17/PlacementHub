@@ -94,3 +94,33 @@ Editable resources return a `version` (JPA `@Version`). A PUT may send it back; 
 
 ### ADR-012 — Evidence-quoted extraction
 The model must return a supporting quote for every extracted field, and the validator rejects quotes that do not appear in the source. This is the main anti-hallucination mechanism.
+
+### ADR-022 — Phase 2 slice 1: paste pipeline, eligibility outcomes, module wiring (2026-12-11)
+**Context:** the first Phase 2 slice (paste an email → opportunity → eligibility) needed no external account, so it was built before Gmail and Gemini.
+**Decisions:**
+- **Fourth rule outcome `NOT_STATED`.** FR-4.1 lists PASS / FAIL / UNKNOWN. A criterion the email simply doesn't mention is now `NOT_STATED` ("not mentioned"), which does not affect the verdict. Otherwise almost every drive would read "uncertain" only because the email skipped, say, a class-10 rule. An email that states **no** criteria at all is still `UNCERTAIN`, never a silent `ELIGIBLE`.
+- **A mandatory skill missing from the profile is `UNKNOWN`, not `FAIL`.** Absence from the profile doesn't prove the student lacks the skill.
+- **"No backlogs" (without "active" or "history")** is read as *no active backlogs*; the history rule stays NOT_STATED. Ambiguous, so the conservative reading that never wrongly rules a student out was chosen.
+- **Verdicts come from their own endpoint** (`GET /eligibility`) and the UI joins them to `GET /opportunities`, so the opportunity module never depends on eligibility (ARCHITECTURE.md §1 rule 2). Eligibility listens to `OpportunityRequirementsChanged`, `StudentProfileChanged` and `StudentSkillsChanged` events, synchronously, inside the publisher's transaction.
+- **Schema details (V3):** grad years get their own table (ADR-019); `opportunity_skills` keeps skills that aren't in the dictionary as raw names (`skill_id` NULL); `opportunity_source_emails` copies the email's public id, subject and date, so the opportunity module can list sources without depending on the email module; evidence quotes are stored per field.
+- **Paste is synchronous and returns 201** (200 for an exact duplicate), not 202: the rule-based reader takes milliseconds. When a slow remote provider arrives, extraction moves to a background job and paste returns 202.
+- **jsoup 1.24.1** added (approved in ADR-009).
+
+### ADR-023 — Applying follow-up emails (2026-12-11)
+**Context:** FR-3.6 asks for deadline changes and cancellations to be applied as change events. A wrong match would silently change or cancel the wrong drive, so matching must be conservative.
+**Decisions:**
+- **Matching is deterministic, not AI.** The follow-up must name (as whole words, after normalization) **exactly one** company among the student's own opportunities. If the student has several drives with that company, the email must also name the role. Otherwise nothing changes and the email is marked NEEDS_REVIEW with the reason. Gmail thread-id matching will be added with Gmail sync.
+- **Applied automatically, always visible.** Deadline changes and cancellations are applied at once (the student would otherwise miss a new date), and each is stored in `opportunity_events` (V4) with the old and new value and the email it came from, and shown on the opportunity page.
+- **Extensions need a readable new date.** The reader prefers the date after "extended to / revised to / new deadline"; if none is found the deadline is left alone (NEEDS_REVIEW).
+- **Shortlist, assessment, interview and result emails** are linked to the opportunity and listed as updates, but change nothing: the student's own application status belongs to the Phase 5 tracker.
+- **Tests with dates run on a fixed clock** (`FixedClockConfig`, 9 Dec 2026), so fixture deadlines don't age into the validator's "implausibly old" window.
+
+### ADR-024 — Student corrections as a validated JSON Merge Patch (2026-12-11)
+**Context:** FR-3.5: the student can correct any extracted field, and corrections are never overwritten by later extractions.
+**Decisions:**
+- `PATCH /opportunities/{id}` takes a **JSON Merge Patch** (RFC 7396: absent = unchanged, `null` = clear), accepted as `application/merge-patch+json` or `application/json`, parsed field by field against an explicit allow-list (`OpportunityCorrectionService.EDITABLE`). Unknown fields (e.g. `companyName`) are rejected, not ignored. Each field uses the same ranges as extraction (CGPA 0–10 with 2 decimals, http(s)-only links via the shared `SafeUrls`, known branch codes…). All problems are reported together and nothing is saved unless all are valid.
+- **`version` is required** on PATCH (unlike the profile PUTs): a merge patch without it could silently overwrite a newer save. Stale → 409.
+- Every changed field is stored in `opportunity_field_overrides` (V5) with old and new JSON values; `overriddenFields` is returned with the detail and shown as "Edited by you".
+- **Corrections win over later emails:** a deadline-change email doesn't move a corrected deadline, and a cancellation doesn't override a status the student set (the email is still linked; outcome `KEPT_CORRECTION`, explained to the student).
+- The company of an opportunity can't be corrected yet (it changes the duplicate key); renaming a role that would collide with another of the student's opportunities is refused with a clear message.
+- Eligibility is recalculated after every correction (`OpportunityRequirementsChanged`).

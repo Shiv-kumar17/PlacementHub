@@ -1,7 +1,7 @@
 # PlacementHub — Timeline, Checklist and Risks
 
 > Legend: `[x]` done · `[ ]` pending · `[~]` in progress · `[!]` blocked (reason given)
-> Last updated: 2026-12-09
+> Last updated: 2026-12-11
 
 ## 1. Estimated timeline
 
@@ -64,18 +64,24 @@ Assumes about **15–20 hours per week** alongside coursework. Each phase ends w
 - [x] Tests: cross-user isolation (profile, skills), CGPA/percentage bounds, invalid academic profiles — 95 total, all passing (2026-12-09)
 - [x] Docs: SETUP.md, TESTING.md (incl. the **Phase 1 manual verification checklist**), README updated for the frontend
 - [x] Phase 1 checks (2026-12-09): backend `mvnw verify` **101/101 passed** (MySQL via Testcontainers); frontend 29/29 passed, lint 0 problems, typecheck and build clean
-- [ ] **Author review**: walk through the manual checklist in TESTING.md and sign off. Phase 2 does not start before this
+- [x] **Author sign-off**: the author asked to continue to Phase 2 (2026-12-10)
 - [ ] Git tag `v0.1-foundation` (after Google sign-in and log redaction)
 
 ### Phase 2 — Core placement automation
-- [ ] Synthetic email corpus (50 `.eml` files incl. edge cases) + expected JSON
-- [ ] `V2` migrations: source_emails, attachments, extraction_runs, companies, opportunities, requirements...
-- [ ] Ingestion via upload and paste → pipeline
-- [ ] Normalizer (jsoup), attachment parsers (PDFBox, POI) with safety limits
-- [ ] `AiProvider` port + `MockAiProvider` (rules) + extraction schema + validator + evidence check
-- [ ] Opportunity matcher: dedupe, follow-ups, deadline change, cancellation
-- [ ] Eligibility engine + results + recalculation events
-- [ ] Opportunities list/detail UI + correction form + eligibility explanation
+- [~] Synthetic email corpus: 8 fictional fixtures (`src/test/resources/emails`) with assertions in `ExtractionPipelineTest`. Still to do: grow to 50 with expected JSON for the evaluation harness
+- [x] `V3` migration: source_emails, extraction_runs, companies, opportunities + requirements/branches/years/skills/evidence/sources, eligibility_results (attachments, rounds, overrides: later)
+- [x] Ingestion via **paste** → pipeline (normalize → content-hash de-dupe → extract → validate → opportunities → eligibility), 20/hour per student, fictional sample flagged as demo
+- [ ] Ingestion via `.eml` upload (needs a MIME parser: ADR first)
+- [x] Normalizer (jsoup): HTML → line-structured text, hidden text/scripts removed, links kept visible, invisible Unicode and quoted replies dropped
+- [ ] Attachment parsers (PDFBox, POI) with safety limits
+- [x] `AiProvider` port + `MockAiProvider` (rules, `mock-rules-v1`) + extraction schema v1 (+ stipend, class 10/12, history, extra conditions) + validator with evidence and number-in-quote checks + `extraction_runs` audit
+- [x] Opportunity matcher: duplicates (same email = no-op; same company + role + month = linked as DUPLICATE) and **follow-ups**: deadline changes and cancellations applied to exactly one matching opportunity as recorded change events (V4 `opportunity_events`); shortlist/test/interview/result emails linked as updates; ambiguous or unmatched follow-ups change nothing (ADR-023). Browser-checked 2026-12-11
+- [ ] Follow-up matching by Gmail thread id (with Gmail sync)
+- [x] Eligibility engine (pure Java, inclusive 2-decimal comparisons, PASS/FAIL/UNKNOWN/NOT_STATED, ADR-022) + stored results + recalculation on profile, skills and requirement events
+- [x] UI: Add email page (paste + fictional sample), Opportunities list (verdict filter, deadlines), detail page (explained verdict, requirements with "from the email" quotes, not-mentioned list, confirm before opening links), dashboard overview
+- [x] Correction form (FR-3.5): `PATCH /opportunities/{id}` JSON Merge Patch on 19 allowed fields, all validated, `version` required; changes stored in `opportunity_field_overrides` (V5) and shown as "Edited by you"; corrected deadline/status are never overwritten by later emails; eligibility recalculated (ADR-024). Browser-checked 2026-12-11
+- [ ] Correcting the company of an opportunity; "reset to the email's value"
+- [x] Full `mvnw verify`: **151 passed, 0 failed, 0 skipped** (2026-12-11). V3 applied to the dev database. Browser check: sample email → "Found 1 new opportunity" → detail page with explained verdict, evidence quotes, demo badge and link confirmation → profile change recalculated the verdict live (Not eligible → Check details)
 - [ ] Gmail OAuth connect/disconnect + token encryption + revocation
 - [ ] Gmail sync (backfill, history, fallback), scheduler, per-user lock, retries, sync history UI
 - [ ] `GeminiAiProvider` + `AiProcessingPolicy` gate + consent UI

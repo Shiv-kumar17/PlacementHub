@@ -34,7 +34,7 @@ export const navigation: NavGroup[] = [
     label: "Discover",
     items: [
       { label: "Dashboard", to: "/app", icon: LayoutDashboard },
-      { label: "Opportunities", to: "/app/opportunities", icon: Inbox, comingInPhase: 2 },
+      { label: "Opportunities", to: "/app/opportunities", icon: Inbox },
       { label: "Companies", to: "/app/companies", icon: Building2, comingInPhase: 3 },
     ],
   },

@@ -35,14 +35,14 @@ const features: Feature[] = [
   {
     icon: Inbox,
     title: "Inbox to opportunities",
-    body: "Connect your college Gmail read-only. Placement emails become structured opportunities you can review and correct.",
-    status: "building",
+    body: "Paste a placement email and it becomes a structured opportunity, every value quoted from the email. Read-only Gmail sync is next.",
+    status: "available",
   },
   {
     icon: Scale,
     title: "Explainable eligibility",
-    body: "Clear rules, not guesses: eligible, not eligible or uncertain, with the exact reason for each requirement.",
-    status: "building",
+    body: "Clear rules, not guesses: eligible, not eligible or check details, with the exact reason for each requirement.",
+    status: "available",
   },
   {
     icon: Building2,

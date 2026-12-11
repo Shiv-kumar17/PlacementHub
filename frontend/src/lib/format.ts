@@ -36,6 +36,28 @@ export function safeRedirectPath(next: string | null | undefined, fallback = "/a
   return next;
 }
 
+/** "₹25,000" in Indian digit grouping. */
+export function formatRupees(paise: number): string {
+  return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
+}
+
+/**
+ * Deadlines are shown in India Standard Time, the zone the reader assumes when an email
+ * gives none. Without a stated time only the date is shown.
+ */
+export function formatDeadline(iso: string, timeStated: boolean): string {
+  const date = new Date(iso);
+  const options: Intl.DateTimeFormatOptions = timeStated
+    ? { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }
+    : { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" };
+  return date.toLocaleString("en-IN", options) + (timeStated ? " IST" : "");
+}
+
+/** Whole days from `now` until `iso` (negative when it has passed). */
+export function daysUntil(iso: string, now: Date = new Date()): number {
+  return Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000);
+}
+
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const first = parts[0]?.[0] ?? "";

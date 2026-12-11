@@ -5,6 +5,13 @@ import type {
   CareerWeights,
   CareerWeightsRequest,
   CurrentUser,
+  EligibilityExplanation,
+  EmailCategory,
+  IngestionResult,
+  OpportunityCorrection,
+  OpportunityDetail,
+  OpportunitySummary,
+  PasteEmailRequest,
   Preferences,
   PreferencesRequest,
   Profile,
@@ -12,6 +19,7 @@ import type {
   Skill,
   SkillEntry,
   StudentSkill,
+  VerdictSummary,
 } from "./types";
 
 /** Runs a request and maps one expected HTTP status to `null` instead of an error. */
@@ -61,4 +69,31 @@ export const profileApi = {
   weights: async () => (await api.get<CareerWeights>("/me/career-weights")).data,
   putWeights: async (body: CareerWeightsRequest) =>
     (await api.put<CareerWeights>("/me/career-weights", body)).data,
+};
+
+// -------------------------------------------------------------- emails
+
+export const emailsApi = {
+  paste: async (body: PasteEmailRequest) => (await api.post<IngestionResult>("/emails/paste", body)).data,
+  list: async () =>
+    (await api.get<{ id: string; subject: string | null; category: EmailCategory | null }[]>("/emails")).data,
+};
+
+// ------------------------------------------------------- opportunities
+
+export const opportunitiesApi = {
+  list: async () => (await api.get<OpportunitySummary[]>("/opportunities")).data,
+  get: async (id: string) => (await api.get<OpportunityDetail>(`/opportunities/${encodeURIComponent(id)}`)).data,
+  /** `null` when no verdict exists yet (no profile). */
+  eligibility: (id: string) =>
+    orNullOn(404, async () =>
+      (await api.get<EligibilityExplanation>(`/opportunities/${encodeURIComponent(id)}/eligibility`)).data,
+    ),
+  verdicts: async () => (await api.get<VerdictSummary[]>("/eligibility")).data,
+  correct: async (id: string, patch: OpportunityCorrection) =>
+    (
+      await api.patch<OpportunityDetail>(`/opportunities/${encodeURIComponent(id)}`, patch, {
+        headers: { "Content-Type": "application/merge-patch+json" },
+      })
+    ).data,
 };

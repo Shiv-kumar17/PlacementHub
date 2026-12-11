@@ -145,6 +145,9 @@ Legend: **PK** primary key · **FK** foreign key · **UQ** unique · **IX** inde
 - `spring.jpa.open-in-view=false`, so lazy loading cannot happen accidentally in controllers.
 - Hibernate statistics and a query-count assertion in integration tests catch N+1 regressions.
 
+### Implemented so far (V3, Phase 2 slice 1)
+`V3__emails_and_opportunities.sql` creates `source_emails`, `extraction_runs`, `companies` (name only), `opportunities` + `opportunity_requirements`, `opportunity_eligible_branches`, `opportunity_unmatched_branches`, `opportunity_grad_years`, `opportunity_skills`, `opportunity_field_evidence`, `opportunity_source_emails` and `eligibility_results`. Differences from the tables above are recorded in DECISIONS.md ADR-022. `V5__opportunity_overrides.sql` adds `opportunity_field_overrides` (student corrections, old/new value as JSON). `V4__opportunity_events.sql` adds `opportunity_events` (change history from follow-up emails; the source email reference is set to NULL if that email is deleted, so history survives). Gmail tables, attachments, rounds and field overrides come in later migrations.
+
 ## 5. Migration and seed strategy
 - `V1__identity_profile.sql`, `V2__gmail_email.sql`, `V3__companies_opportunities.sql`, ... one migration per phase. Migrations are never edited after they are merged.
 - `R__reference_data.sql` (repeatable): branches, skills dictionary, notification types.

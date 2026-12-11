@@ -1,0 +1,18 @@
+Subject: Placement drives this week
+From: placement.cell@college.example.test
+
+Dear Students, two companies are conducting drives this week. Batch: 2027 only.
+Last date to register for both: 20 December 2026
+
+Company: Kestrel Labs
+Role: Data Analyst
+CTC: 8.5 LPA
+CGPA: 6.5
+Branches: All branches
+
+Company: Pinecone Retail Tech
+Role: Associate Consultant
+Package: 6 LPA
+CGPA cutoff of 6
+Branches: CSE, ECE, Mechanical
+Register: https://forms.example.test/pinecone

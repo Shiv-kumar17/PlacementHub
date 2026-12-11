@@ -64,6 +64,15 @@ springdoc:
     enabled: false
 
 placementhub:
+  ai:
+    # mock = deterministic rules, no network (default). gemini arrives later (SECURITY.md §7 gates it).
+    provider: ${AI_PROVIDER:mock}
+    max-body-chars: 30000
+    assumed-timezone: Asia/Kolkata
+    max-opportunities-per-email: 10
+  email:
+    max-body-chars: 100000
+    paste-per-hour: 20
   security:
     rate-limit:
       auth-requests-per-minute: 10

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ensureCsrfToken } from "./client";
-import { authApi, catalogApi, profileApi } from "./endpoints";
-import type { CareerWeightsRequest, PreferencesRequest, ProfileRequest, SkillEntry } from "./types";
+import { authApi, catalogApi, emailsApi, opportunitiesApi, profileApi } from "./endpoints";
+import type { CareerWeightsRequest, OpportunityCorrection, PasteEmailRequest, PreferencesRequest, ProfileRequest, SkillEntry } from "./types";
 
 /** Every cache key in one place, so invalidation can't drift from the queries. */
 export const queryKeys = {
@@ -12,6 +12,12 @@ export const queryKeys = {
   weights: ["me", "career-weights"] as const,
   branches: ["catalog", "branches"] as const,
   skillSearch: (q: string) => ["catalog", "skills", q] as const,
+  opportunities: ["me", "opportunities"] as const,
+  opportunity: (id: string) => ["me", "opportunities", id] as const,
+  /** Prefix of every verdict query: invalidating it refreshes the list and each detail. */
+  eligibility: ["me", "eligibility"] as const,
+  opportunityEligibility: (id: string) => ["me", "eligibility", id] as const,
+  emails: ["me", "emails"] as const,
 };
 
 // ---------------------------------------------------------------- auth
@@ -81,7 +87,11 @@ export function useSaveProfile() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: ProfileRequest) => profileApi.put(body),
-    onSuccess: (profile) => client.setQueryData(queryKeys.profile, profile),
+    onSuccess: (profile) => {
+      client.setQueryData(queryKeys.profile, profile);
+      // The server recalculated every verdict in the same transaction.
+      void client.invalidateQueries({ queryKey: queryKeys.eligibility });
+    },
   });
 }
 
@@ -93,7 +103,10 @@ export function useSaveSkills() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (skills: SkillEntry[]) => profileApi.putSkills(skills),
-    onSuccess: (skills) => client.setQueryData(queryKeys.skills, skills),
+    onSuccess: (skills) => {
+      client.setQueryData(queryKeys.skills, skills);
+      void client.invalidateQueries({ queryKey: queryKeys.eligibility });
+    },
   });
 }
 
@@ -119,4 +132,47 @@ export function useSaveCareerWeights() {
     mutationFn: (body: CareerWeightsRequest) => profileApi.putWeights(body),
     onSuccess: (weights) => client.setQueryData(queryKeys.weights, weights),
   });
+}
+
+// ------------------------------------------------- emails and opportunities
+
+export function usePasteEmail() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PasteEmailRequest) => emailsApi.paste(body),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.opportunities });
+      void client.invalidateQueries({ queryKey: queryKeys.eligibility });
+      void client.invalidateQueries({ queryKey: queryKeys.emails });
+    },
+  });
+}
+
+export function useOpportunities() {
+  return useQuery({ queryKey: queryKeys.opportunities, queryFn: opportunitiesApi.list });
+}
+
+export function useOpportunity(id: string) {
+  return useQuery({ queryKey: queryKeys.opportunity(id), queryFn: () => opportunitiesApi.get(id) });
+}
+
+export function useVerdicts() {
+  return useQuery({ queryKey: queryKeys.eligibility, queryFn: opportunitiesApi.verdicts });
+}
+
+/** Saves a correction; the server recalculated eligibility, so verdicts are refetched. */
+export function useCorrectOpportunity(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: OpportunityCorrection) => opportunitiesApi.correct(id, patch),
+    onSuccess: (detail) => {
+      client.setQueryData(queryKeys.opportunity(id), detail);
+      void client.invalidateQueries({ queryKey: queryKeys.opportunities, exact: true });
+      void client.invalidateQueries({ queryKey: queryKeys.eligibility });
+    },
+  });
+}
+
+export function useOpportunityEligibility(id: string) {
+  return useQuery({ queryKey: queryKeys.opportunityEligibility(id), queryFn: () => opportunitiesApi.eligibility(id) });
 }
