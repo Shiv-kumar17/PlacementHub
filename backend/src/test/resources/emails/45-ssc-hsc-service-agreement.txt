@@ -1,0 +1,12 @@
+Subject: Placement drive: Oakridge Systems – Trainee Engineer
+From: placement.cell@college.example.test
+
+Company: Oakridge Systems
+Role: Trainee Engineer
+CTC: 3.8 LPA
+SSC: 60%, HSC: 60%, Diploma/Degree: 60%
+Branches: CSE, IT, ECE, EEE, Mechanical
+Service agreement: 2 years
+Batch: 2026 / 2027
+Last date: 18th Dec 2026
+Apply: https://forms.example.test/oakridge

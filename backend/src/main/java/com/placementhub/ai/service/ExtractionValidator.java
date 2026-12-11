@@ -45,7 +45,8 @@ public final class ExtractionValidator {
     static final BigDecimal PAISE_PER_LPA = BigDecimal.valueOf(10_000_000);
     private static final BigDecimal PAISE_PER_RUPEE = BigDecimal.valueOf(100);
     private static final Pattern NUMBER = Pattern.compile("(?i)(\\d[\\d,]*(?:\\.\\d+)?)(\\s*k\\b)?");
-    private static final Pattern ZERO_WORD = Pattern.compile("(?i)\\b(?:no|nil|zero|none|not\\s+allowed)\\b");
+    private static final Pattern ZERO_WORD = Pattern.compile(
+            "(?i)\\b(?:no|nil|zero|none|not\\s+allowed|without|not\\s+have\\s+any)\\b");
     private static final Pattern DATE_ONLY = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
     private static final int MAX_LIST = 30;
 

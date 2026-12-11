@@ -1,0 +1,23 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Ridgeway Consulting",
+      "jobTitle": "Business Analyst",
+      "minCgpa": "7.25",
+      "maxActiveBacklogs": 0,
+      "branches": [
+        "CSE",
+        "IT",
+        "ECE"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "ctcPaise": 100000000,
+      "registrationDeadline": "2026-12-21T12:30:00Z",
+      "registrationUrl": "https://forms.example.test/ridgeway"
+    }
+  ]
+}

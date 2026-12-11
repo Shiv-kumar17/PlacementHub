@@ -1,0 +1,30 @@
+{
+  "split": "tuning",
+  "category": "INTERNSHIP",
+  "opportunities": [
+    {
+      "companyName": "Orbitron Systems",
+      "jobTitle": "SDE Intern",
+      "employmentType": "INTERN_PPO",
+      "stipendMonthlyPaise": 2500000,
+      "minCgpa": "7.50",
+      "maxActiveBacklogs": 1,
+      "branches": [
+        "CSE",
+        "IT",
+        "ECE"
+      ],
+      "gradYears": [
+        2027,
+        2028
+      ],
+      "mandatorySkills": [
+        "Python",
+        "problem solving",
+        "SQL"
+      ],
+      "registrationDeadline": "2026-12-18T18:29:00Z",
+      "registrationUrl": "https://careers.example.test/orbitron/apply?src=campus"
+    }
+  ]
+}

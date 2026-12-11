@@ -1,0 +1,23 @@
+{
+  "split": "tuning",
+  "category": "INTERNSHIP",
+  "opportunities": [
+    {
+      "companyName": "Quartzline Semiconductors",
+      "employmentType": "INTERN_PPO",
+      "stipendMonthlyPaise": 4000000,
+      "ctcPaise": 140000000,
+      "minCgpa": "8.00",
+      "maxActiveBacklogs": 0,
+      "branches": [
+        "ECE",
+        "EEE"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-17T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/quartzline"
+    }
+  ]
+}

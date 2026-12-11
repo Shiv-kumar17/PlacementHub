@@ -1,0 +1,4 @@
+Subject: End semester exam timetable
+From: exams@college.example.test
+
+The end semester examination timetable has been published. Students must register for back papers by 15 Dec 2026. Branch-wise schedules are attached.

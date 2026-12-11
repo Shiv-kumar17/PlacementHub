@@ -1,0 +1,31 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Nimbus Analytics",
+      "jobTitle": "Software Engineer",
+      "employmentType": "FULL_TIME",
+      "ctcPaise": 120000000,
+      "minCgpa": "7.00",
+      "minClass10Pct": "60",
+      "minClass12Pct": "60",
+      "maxActiveBacklogs": 0,
+      "branches": [
+        "CSE",
+        "IT",
+        "AIML"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "mandatorySkills": [
+        "Java",
+        "SQL",
+        "Data Structures and Algorithms"
+      ],
+      "registrationDeadline": "2026-12-15T12:30:00Z",
+      "registrationUrl": "https://forms.example.test/nimbus-drive"
+    }
+  ]
+}

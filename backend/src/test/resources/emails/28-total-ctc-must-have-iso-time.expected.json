@@ -1,0 +1,28 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Orchid Payments",
+      "jobTitle": "SDE 1 (Backend)",
+      "ctcPaise": 180000000,
+      "minCgpa": "7.50",
+      "branches": [
+        "CSE",
+        "IT"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "maxActiveBacklogs": 1,
+      "mandatorySkills": [
+        "Java",
+        "Go",
+        "SQL",
+        "system design basics"
+      ],
+      "registrationDeadline": "2026-12-20T12:30:00Z",
+      "registrationUrl": "https://forms.example.test/orchid"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Northwind Telecom",
+      "jobTitle": "Network Engineer",
+      "ctcPaise": 60000000,
+      "branches": [
+        "ECE",
+        "EEE",
+        "CSE"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2027-01-05T05:30:00Z",
+      "registrationUrl": "https://forms.example.test/northwind"
+    }
+  ]
+}

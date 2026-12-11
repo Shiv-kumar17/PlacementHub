@@ -68,7 +68,7 @@ Assumes about **15–20 hours per week** alongside coursework. Each phase ends w
 - [ ] Git tag `v0.1-foundation` (after Google sign-in and log redaction)
 
 ### Phase 2 — Core placement automation
-- [~] Synthetic email corpus: 8 fictional fixtures (`src/test/resources/emails`) with assertions in `ExtractionPipelineTest`. Still to do: grow to 50 with expected JSON for the evaluation harness
+- [x] Synthetic email corpus: **50 fictional emails** with expected JSON and labelling rules (`src/test/resources/emails/README.md`), split 35 tuning / 15 held-out
 - [x] `V3` migration: source_emails, extraction_runs, companies, opportunities + requirements/branches/years/skills/evidence/sources, eligibility_results (attachments, rounds, overrides: later)
 - [x] Ingestion via **paste** → pipeline (normalize → content-hash de-dupe → extract → validate → opportunities → eligibility), 20/hour per student, fictional sample flagged as demo
 - [ ] Ingestion via `.eml` upload (needs a MIME parser: ADR first)
@@ -85,7 +85,7 @@ Assumes about **15–20 hours per week** alongside coursework. Each phase ends w
 - [ ] Gmail OAuth connect/disconnect + token encryption + revocation
 - [ ] Gmail sync (backfill, history, fallback), scheduler, per-user lock, retries, sync history UI
 - [ ] `GeminiAiProvider` + `AiProcessingPolicy` gate + consent UI
-- [ ] Extraction evaluation harness (report the measured accuracy)
+- [x] Extraction evaluation harness (`ExtractionEvaluationTest`): per-field precision/recall/F1 + category accuracy per split, with regression floors. Measured 2026-12-11 (rules v2): tuning F1 100%, held-out F1 97% (docs/EVALUATION.md, incl. limits)
 - [ ] Tests from the PRD/brief list: missing info, duplicates, multi-company email, bad AI data, deadline change, cancellation, expired token, failed API, CGPA boundaries, unknown requirements, prompt injection
 - [ ] Tag `v0.2-core`
 

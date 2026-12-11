@@ -1,0 +1,22 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Vertex Fintech",
+      "jobTitle": "Associate Software Engineer",
+      "ctcPaise": 95000000,
+      "minCgpa": "7.00",
+      "maxActiveBacklogs": 0,
+      "branches": [
+        "CSE",
+        "IT"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-16T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/vertex"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "split": "held-out",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Larchmont Software",
+      "jobTitle": "Software Engineer Trainee",
+      "ctcPaise": 62500000,
+      "minCgpa": "6.50",
+      "minClass10Pct": "60",
+      "minClass12Pct": "60",
+      "maxActiveBacklogs": 0,
+      "branches": [
+        "CSE",
+        "IT",
+        "AIML",
+        "AIDS"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-17T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/larchmont"
+    }
+  ]
+}

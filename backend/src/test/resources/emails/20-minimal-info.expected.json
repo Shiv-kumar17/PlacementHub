@@ -1,0 +1,10 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Pinewood Analytics",
+      "registrationUrl": "https://forms.example.test/pinewood"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Elmstone Insurance",
+      "jobTitle": "Actuarial Analyst",
+      "minClass10Pct": "70",
+      "minClass12Pct": "70",
+      "minCgpa": "7.50",
+      "gradYears": [
+        2027
+      ],
+      "ctcPaise": 78000000,
+      "registrationDeadline": "2026-12-21T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/elmstone"
+    }
+  ]
+}

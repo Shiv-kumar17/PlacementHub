@@ -1,0 +1,10 @@
+Subject: Placement drive for Elmstone Insurance
+From: placement.cell@college.example.test
+
+Company: Elmstone Insurance
+Role: Actuarial Analyst
+Eligibility: 70% in X and XII, CGPA 7.5
+Batch: 2027
+CTC: 7.8 LPA
+Last date: 21.12.2026
+Link: https://forms.example.test/elmstone

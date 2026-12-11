@@ -1,0 +1,17 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Quillstone Consulting",
+      "jobTitle": "Business Analyst",
+      "ctcPaise": 70000000,
+      "minCgpa": "7.50",
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-22T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/quillstone"
+    }
+  ]
+}

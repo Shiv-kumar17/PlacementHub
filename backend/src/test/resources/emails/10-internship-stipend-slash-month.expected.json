@@ -1,0 +1,23 @@
+{
+  "split": "tuning",
+  "category": "INTERNSHIP",
+  "opportunities": [
+    {
+      "companyName": "Bluepeak Robotics",
+      "jobTitle": "Robotics Software Intern",
+      "employmentType": "INTERNSHIP",
+      "stipendMonthlyPaise": 3000000,
+      "minCgpa": "7.50",
+      "branches": [
+        "ECE",
+        "EEE",
+        "MCT"
+      ],
+      "gradYears": [
+        2028
+      ],
+      "registrationDeadline": "2026-12-20T18:29:00Z",
+      "registrationUrl": "https://careers.example.test/bluepeak"
+    }
+  ]
+}

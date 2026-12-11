@@ -1,0 +1,23 @@
+{
+  "split": "held-out",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Fernhill Automotive",
+      "jobTitle": "Design Engineer",
+      "ctcPaise": 70000000,
+      "branches": [
+        "ME",
+        "AUTO",
+        "MCT"
+      ],
+      "minCgpa": "7.00",
+      "maxActiveBacklogs": 0,
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-19T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/fernhill"
+    }
+  ]
+}

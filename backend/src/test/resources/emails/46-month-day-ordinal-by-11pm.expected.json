@@ -1,0 +1,18 @@
+{
+  "split": "held-out",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Driftwood Logistics",
+      "jobTitle": "Supply Chain Analyst",
+      "ctcPaise": 52000000,
+      "minCgpa": "6.50",
+      "branches": "ALL",
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-20T17:30:00Z",
+      "registrationUrl": "https://forms.example.test/driftwood"
+    }
+  ]
+}

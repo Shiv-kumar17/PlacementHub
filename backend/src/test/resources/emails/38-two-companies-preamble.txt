@@ -1,0 +1,13 @@
+Subject: Two drives on 20 December
+From: placement.cell@college.example.test
+
+Batch: 2027. Last date to register: 16 Dec 2026.
+Company: Hazelnut Foods
+Role: Management Trainee
+CTC: 5.5 LPA
+Branches: All branches
+Company: Ironbridge Analytics
+Role: Data Engineer
+CTC: 9 LPA
+CGPA: 7.0
+Branches: CSE, IT

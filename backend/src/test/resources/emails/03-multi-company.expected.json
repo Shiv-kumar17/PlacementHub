@@ -1,0 +1,33 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Kestrel Labs",
+      "jobTitle": "Data Analyst",
+      "ctcPaise": 85000000,
+      "minCgpa": "6.50",
+      "branches": "ALL",
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-20T18:29:00Z"
+    },
+    {
+      "companyName": "Pinecone Retail Tech",
+      "jobTitle": "Associate Consultant",
+      "ctcPaise": 60000000,
+      "minCgpa": "6.00",
+      "branches": [
+        "CSE",
+        "ECE",
+        "ME"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-20T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/pinecone"
+    }
+  ]
+}

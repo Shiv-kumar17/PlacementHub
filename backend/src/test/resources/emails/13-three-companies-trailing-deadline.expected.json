@@ -1,0 +1,35 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Ashwood Systems",
+      "jobTitle": "QA Engineer",
+      "ctcPaise": 50000000,
+      "minCgpa": "6.00",
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-15T18:29:00Z"
+    },
+    {
+      "companyName": "Copperleaf Media",
+      "jobTitle": "Content Analyst",
+      "ctcPaise": 45000000,
+      "branches": "ALL",
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-15T18:29:00Z"
+    },
+    {
+      "companyName": "Driftwood Logistics",
+      "jobTitle": "Operations Trainee",
+      "ctcPaise": 36000000,
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-15T18:29:00Z"
+    }
+  ]
+}

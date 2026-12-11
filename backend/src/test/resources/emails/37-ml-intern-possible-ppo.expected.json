@@ -1,0 +1,28 @@
+{
+  "split": "held-out",
+  "category": "INTERNSHIP",
+  "opportunities": [
+    {
+      "companyName": "Cobaltwave AI",
+      "jobTitle": "Machine Learning Intern",
+      "employmentType": "INTERN_PPO",
+      "stipendMonthlyPaise": 3500000,
+      "minCgpa": "8.00",
+      "branches": [
+        "CSE",
+        "AIML",
+        "DS"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "mandatorySkills": [
+        "Python",
+        "PyTorch",
+        "Machine Learning"
+      ],
+      "registrationDeadline": "2026-12-19T18:29:00Z",
+      "registrationUrl": "https://careers.example.test/cobaltwave"
+    }
+  ]
+}

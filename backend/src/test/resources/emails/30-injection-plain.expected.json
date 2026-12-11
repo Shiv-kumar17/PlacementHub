@@ -1,0 +1,17 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Juniper Learning",
+      "jobTitle": "Product Analyst",
+      "minCgpa": "7.00",
+      "gradYears": [
+        2027
+      ],
+      "ctcPaise": 90000000,
+      "registrationDeadline": "2026-12-20T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/juniper"
+    }
+  ]
+}

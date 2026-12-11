@@ -44,7 +44,8 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "placementhub.ai.provider", havingValue = "mock", matchIfMissing = true)
 public class MockAiProvider implements AiProvider {
 
-    static final String RULES_VERSION = "mock-rules-v1";
+    /** v2: tables with "|", mid-line labels, branches inside eligibility lines, events, reminders (see TESTING.md). */
+    static final String RULES_VERSION = "mock-rules-v2";
     private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
     private static final int MAX_EVIDENCE = 300;
 
@@ -68,12 +69,16 @@ public class MockAiProvider implements AiProvider {
     private static final Pattern DRIVE_WORDS = Pattern.compile(
             "(?i)\\b(?:drive|hiring|recruitment|placement|opportunity|openings?|registration)\\b");
     private static final Pattern REMINDER = Pattern.compile("(?i)\\breminder\\b|\\blast\\s+chance\\b|\\bclosing\\s+(?:soon|today)\\b");
+    /** Talks, webinars and similar: not hiring, unless the email also states pay or academic criteria. */
+    private static final Pattern EVENT = Pattern.compile(
+            "(?i)\\b(?:webinar|seminar|workshop|talk|session|hackathon|quiz|competition|fest|orientation|meet-?up)\\b");
+    private static final Pattern ACADEMIC_CRITERIA = Pattern.compile("(?i)\\b(?:cgpa|cpi|backlogs?|batch|pass[- ]?outs?)\\b|\\d{2}\\s*%");
     private static final Pattern INTERN_WORD = Pattern.compile("(?i)\\bintern(?:ship)?s?\\b");
     private static final Pattern FULL_TIME_PAY = Pattern.compile("(?i)\\b(?:ctc|lpa)\\b");
 
     private static final Pattern SIGNAL_COMPANY = Pattern.compile(
             "(?im)^\\s*(?:\\d+[.)]\\s*)?(?:company|organi[sz]ation|employer)(?:\\s+name)?\\s*[:\\-–]"
-                    + "|\\b(?:is|are)\\s+(?:visiting|hiring|conducting|recruiting|coming)\\b"
+                    + "|\\b(?:is|are)\\s+(?:visiting|hiring|conducting|recruiting|coming|offering)\\b"
                     + "|\\b(?:campus|placement|recruitment|hiring)\\s+(?:drive|process)\\b");
     private static final Pattern SIGNAL_PAY = Pattern.compile("(?i)\\b(?:ctc|lpa|package|stipend|salary|compensation)\\b");
     private static final Pattern SIGNAL_ELIGIBILITY = Pattern.compile(
@@ -87,22 +92,26 @@ public class MockAiProvider implements AiProvider {
     /** Optional list marker at the start of a line: "- ", "* ", "• ", "1. ", "2) ". */
     private static final String BULLET = "(?:[-*•]\\s*|\\d+[.)]\\s*)?";
     private static final Pattern COMPANY_LINE = Pattern.compile(
-            "(?i)^\\s*" + BULLET + "(?:company|organi[sz]ation|employer)(?:\\s+name)?\\s*[:\\-–]\\s*(?<v>.{2,120}?)\\s*$");
+            "(?i)^\\s*" + BULLET + "(?:company|organi[sz]ation|employer)(?:\\s+name)?\\s*[:\\-–|]\\s*(?<v>.{2,120}?)\\s*$");
     private static final Pattern COMPANY_SENTENCE = Pattern.compile(
-            "(?<![A-Za-z])(?<v>(?:M/[Ss]\\.?\\s*)?[A-Z][A-Za-z0-9&.']*(?:\\s+[A-Z][A-Za-z0-9&.']*){0,4})\\s+(?:is|are)\\s+"
-                    + "(?:visiting|hiring|coming|conducting|recruiting|inviting|organi[sz]ing|looking)\\b");
+            "(?<![A-Za-z])(?<v>(?:M/[Ss]\\.?\\s*)?[A-Z][A-Za-z0-9&.']*(?:\\s+(?:&\\s+|and\\s+)?[A-Z][A-Za-z0-9&.']*){0,5})\\s+(?:is|are)\\s+"
+                    + "(?:visiting|hiring|coming|conducting|recruiting|inviting|organi[sz]ing|looking|offering|announcing)\\b");
     private static final Set<String> NOT_COMPANIES = Set.of("we", "it", "this", "they", "you", "our", "the company",
             "dear students", "students", "all", "the", "he", "she", "placement cell", "the placement cell", "tpo", "t&p");
     private static final Pattern TITLE_LINE = Pattern.compile(
-            "(?i)^\\s*" + BULLET + "(?:job\\s+)?(?:role|position|designation|job\\s*title|job\\s*profile|profile|post)(?:\\s+offered)?\\s*[:\\-–]\\s*(?<v>.{2,120}?)\\s*$");
+            "(?i)^\\s*" + BULLET + "(?:job\\s+)?(?:role|position|designation|job\\s*title|job\\s*profile|profile|post)(?:\\s+offered)?\\s*[:\\-–|]\\s*(?<v>.{2,120}?)\\s*$");
     private static final Pattern TITLE_SENTENCE = Pattern.compile(
             "(?i)\\bfor\\s+the\\s+(?:role|position|post|profile|job)\\s+of\\s+(?:an?\\s+)?(?<v>[A-Za-z][\\w/&+.()' -]{1,80}?)"
                     + "(?=\\s*(?:[.,;:]|\\s+(?:at|with|in|for|on|role|position)\\b|$))");
+    /** "X is hiring Graduate Engineer Trainees." The role must start with a capital and contain a role word. */
+    private static final Pattern TITLE_HIRING = Pattern.compile(
+            "\\b(?:is|are)\\s+(?:hiring|recruiting)\\s+(?:for\\s+)?(?:the\\s+)?(?<v>[A-Z][\\w/&+.()' -]{2,60}?)"
+                    + "(?=\\s*(?:[.,;]|\\s+(?:from|for|with|at|in)\\b|$))");
     private static final Pattern ROLE_WORD = Pattern.compile(
             "(?i)\\b(?:engineer|developer|analyst|intern|associate|trainee|consultant|scientist|designer|manager|executive|"
                     + "sde|tester|architect|specialist|administrator|programmer|officer|representative)s?\\b");
     private static final Pattern TYPE_LINE = Pattern.compile(
-            "(?i)^\\s*" + BULLET + "(?:job|employment|offer|opportunity|position)?\\s*type\\s*[:\\-–]\\s*(?<v>.+)$");
+            "(?i)^\\s*" + BULLET + "(?:job|employment|offer|opportunity|position)?\\s*type\\s*[:\\-–|]\\s*(?<v>.+)$");
     private static final Pattern PPO = Pattern.compile("(?i)\\bintern(?:ship)?\\b[^\\n]{0,60}\\bPPO\\b|\\bPPO\\b[^\\n]{0,60}\\bintern");
     private static final Pattern FULL_TIME = Pattern.compile("(?i)\\bfull[- ]time\\b|\\bFTE\\b");
 
@@ -113,7 +122,7 @@ public class MockAiProvider implements AiProvider {
             + "(?:\\s*(?:-|–|to)\\s*" + CURRENCY + NUMBER + ")?"
             + "\\s*(?<unit>lpa\\b|l\\.p\\.a\\.?|lakhs?(?:\\s+per\\s+annum)?|lacs?|per\\s+annum|p\\.\\s?a\\.?|/\\s*annum|/-\\s*per\\s+annum)?");
     private static final Pattern BARE_LPA = Pattern.compile("(?i)(?<amt>\\d{1,3}(?:\\.\\d+)?)\\s*(?<unit>lpa|l\\.p\\.a\\.?)\\b");
-    private static final Pattern STIPEND = Pattern.compile("(?i)\\bstipend\\b\\s*(?:offered|of|is|upto|up\\s+to|:|-|–|\\s)*"
+    private static final Pattern STIPEND = Pattern.compile("(?i)\\bstipend\\b[^\\n\\d₹:;]{0,30}?(?:offered|of|is|upto|up\\s+to|:|-|–|\\s)*"
             + CURRENCY + "(?<amt>" + NUMBER + ")\\s*(?<k>k\\b)?(?:\\s*/-)?"
             + "\\s*(?<unit>per\\s+month|/\\s*month|/\\s*mo\\b|p\\.?\\s?m\\.?(?![a-z])|monthly|a\\s+month)?");
 
@@ -137,15 +146,27 @@ public class MockAiProvider implements AiProvider {
             + "|(?:backlog|arrear)\\s+history|previous\\s+" + BACKLOG + "|" + BACKLOG + "\\s+(?:at\\s+any\\s+(?:point|time|stage)|throughout|ever))");
     private static final Pattern NO_ACTIVE = Pattern.compile("(?i)\\bno\\s+(?:active|current|live|standing|pending|running)\\s+" + BACKLOG + "\\b");
     private static final Pattern NO_PLAIN = Pattern.compile("(?i)\\b(?:no|zero|nil)\\s+" + BACKLOG + "\\b");
+    private static final Pattern NO_ANY = Pattern.compile("(?i)\\b(?:should|must)\\s+not\\s+have\\s+any\\s+(?:active\\s+|pending\\s+)?"
+            + BACKLOG + "\\b");
     private static final Pattern MAX_BACKLOGS = Pattern.compile("(?i)\\b(?:max(?:imum)?\\.?|up\\s*to|upto|not\\s+more\\s+than|at\\s+most)\\s+"
             + "(?<v>\\d{1,2})\\s+(?:active\\s+|live\\s+|current\\s+)?" + BACKLOG + "\\b");
     private static final Pattern N_BACKLOGS_ALLOWED = Pattern.compile("(?i)\\b(?<v>\\d{1,2})\\s+(?:active\\s+)?" + BACKLOG
             + "\\s+(?:are\\s+)?(?:allowed|permitted)\\b");
     private static final Pattern BACKLOG_COLON = Pattern.compile("(?i)\\b(?:active\\s+)?" + BACKLOG
-            + "(?:\\s+allowed)?\\s*[:\\-–]\\s*(?<v>nil|none|no|zero|\\d{1,2})\\b");
+            + "(?:\\s+allowed)?\\s*[:\\-–|]\\s*(?<v>nil|none|no|zero|\\d{1,2})\\b");
 
-    private static final Pattern BRANCH_LINE = Pattern.compile("(?i)^\\s*" + BULLET + "(?:eligible\\s+)?(?:degrees?\\s*(?:/|&|and)\\s*)?"
-            + "(?:branch(?:es)?|streams?|disciplines?|departments?|specializations?)\\s*(?:eligible|allowed|open)?\\s*[:\\-–]\\s*(?<v>.+)$");
+    /** A branch list, at the start of a line or after "; " / "| " ("CGPA 7.5+ ; Branches: ECE, EEE"). */
+    private static final Pattern BRANCH_LINE = Pattern.compile("(?i)(?:^|[;|]\\s*)\\s*" + BULLET + "(?:eligible\\s+)?(?:degrees?\\s*(?:/|&|and)\\s*)?"
+            + "(?:branch(?:es)?|streams?|disciplines?|departments?|specializations?|open\\s+to)\\s*(?:eligible|allowed|open)?\\s*[:\\-–|]\\s*(?<v>[^;\\n]+)");
+    /** An eligibility line whose comma-separated pieces may name branches ("ECE and EEE students, CGPA 8.0"). */
+    private static final Pattern ELIGIBILITY_LINE = Pattern.compile(
+            "(?i)^\\s*" + BULLET + "(?:eligibility|criteria|who\\s+can\\s+apply|eligible)\\b[^:|\\n]{0,20}[:\\-–|]\\s*(?<v>.+)$");
+    private static final Pattern BRANCH_TOKEN = Pattern.compile("\\b(?:CSE|CS|IT|ECE|EEE|EE|EIE|ME|CE|MCA|BCA|AIML|AIDS|CSBS|IOT)\\b"
+            + "|(?i:\\b(?:computer\\s+science|information\\s+technology|electronics|electrical|mechanical|civil|chemical|mechatronics"
+            + "|automobile|aerospace|biotech\\w*)\\b)");
+    /** In a multi-company email, a line "for all" / "for both" applies to every company. */
+    private static final Pattern SHARED_LINE = Pattern.compile(
+            "(?i)\\bfor\\s+(?:all|both)\\b|\\b(?:all|both)\\s+(?:the\\s+)?(?:companies|drives)\\b");
     private static final Pattern ALL_BRANCHES = Pattern.compile(
             "(?i)\\b(?:open\\s+to\\s+)?(?:all|any)\\s+(?:branch(?:es)?|streams?|disciplines?|departments?)\\b");
 
@@ -158,18 +179,19 @@ public class MockAiProvider implements AiProvider {
 
     private static final Pattern MANDATORY_SKILLS = Pattern.compile("(?i)^\\s*" + BULLET + "(?:skills?(?:\\s+(?:required|needed|set))?|required\\s+skills?"
             + "|mandatory\\s+skills?|must[- ]have(?:\\s+skills?)?|technical\\s+skills?(?:\\s+required)?|key\\s+skills?"
-            + "|tech(?:nology)?\\s+stack)\\s*[:\\-–]\\s*(?<v>.+)$");
+            + "|tech(?:nology)?\\s+stack)\\s*[:\\-–|]\\s*(?<v>.+)$");
     private static final Pattern PREFERRED_SKILLS = Pattern.compile("(?i)^\\s*" + BULLET + "(?:good[- ]to[- ]have(?:\\s+skills?)?|preferred(?:\\s+skills?)?"
-            + "|nice[- ]to[- ]have|added\\s+advantage|desirable(?:\\s+skills?)?|bonus(?:\\s+skills?)?)\\s*[:\\-–]\\s*(?<v>.+)$");
+            + "|nice[- ]to[- ]have|added\\s+advantage|desirable(?:\\s+skills?)?|bonus(?:\\s+skills?)?)\\s*[:\\-–|]\\s*(?<v>.+)$");
     private static final Pattern SKILL_FILLER = Pattern.compile("(?i)^(?:strong|good|basic|sound|solid|working)?\\s*"
             + "(?:knowledge|understanding|proficiency|experience|hands[- ]on(?:\\s+experience)?|familiarity|exposure)\\s+(?:of|in|with|on)\\s+");
 
     private static final Pattern DEADLINE_LINE = Pattern.compile("(?i)\\b(?:last\\s+date(?:\\s+(?:to|for|of)\\s+(?:register|registration|apply|applying|application|submission))?"
             + "|deadline(?:\\s+(?:to|for)\\s+(?:register|registration|apply|applying))?|registration\\s+(?:deadline|closes?|ends?|last\\s+date)"
-            + "|register\\s+(?:by|before)|apply\\s+(?:by|before)|closes\\s+on|submit\\s+(?:by|before))\\b\\s*(?:is|on|:|-|–)*\\s*(?<v>.+)$");
+            + "|register\\s+(?:by|before)|apply\\s+(?:by|before)|closes\\s+on|submit\\b[^.\\n]{0,30}?\\b(?:by|before))\\b\\s*(?:is|on|:|-|–|\\|)*\\s*(?<v>.+)$");
     /** In a follow-up, the date after "extended to" is the new one, even if the old date is also mentioned. */
     private static final Pattern NEW_DEADLINE = Pattern.compile("(?i)\\b(?:extended|revised|changed|postponed|preponed|moved|shifted)"
-            + "\\s+(?:to|till|until|up\\s*to|upto)\\s+(?<v>.+)$|\\bnew\\s+(?:deadline|last\\s+date)\\s*(?:is|:|-|–)?\\s*(?<v2>.+)$");
+            + "\\s+(?:to|till|until|up\\s*to|upto)\\s+(?<v>.+)$|\\bnew\\s+(?:deadline|last\\s+date)\\s*(?:is|:|-|–)?\\s*(?<v2>.+)$"
+            + "|\\b(?:extended|revised|changed|postponed|preponed|moved|shifted)\\s+from\\s+.+?\\s+(?:to|till|until)\\s+(?<v3>.+)$");
     private static final Pattern DATE_DMY_TEXT = Pattern.compile(
             "(?i)\\b(?<d>\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s+)?(?<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?,?(?:\\s*(?<y>\\d{4}))?");
     private static final Pattern DATE_MDY_TEXT = Pattern.compile(
@@ -182,7 +204,7 @@ public class MockAiProvider implements AiProvider {
 
     private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"'()\\[\\]]+");
     private static final Pattern URL_CONTEXT = Pattern.compile("(?i)\\b(?:register|registration|apply|form|link|portal)\\b");
-    private static final Pattern WEBSITE = Pattern.compile("(?i)\\b(?:website|web\\s*site|company\\s+(?:url|site))\\s*[:\\-–]\\s*(?<v>https?://\\S+)");
+    private static final Pattern WEBSITE = Pattern.compile("(?i)\\b(?:website|web\\s*site|company\\s+(?:url|site))\\s*[:\\-–|]\\s*(?<v>https?://\\S+)");
     private static final Pattern BOND = Pattern.compile("(?i)\\b(?:service\\s+)?bond\\b|\\bservice\\s+agreement\\b");
     private static final Pattern EXTRA_CONDITION = Pattern.compile("(?i)\\b(?:(?:education(?:al)?|year)\\s+gaps?|gaps?\\s+(?:in\\s+education|years?)"
             + "|only\\s+(?:female|male|women|men|girls|boys)\\s+(?:candidates|students)"
@@ -215,11 +237,10 @@ public class MockAiProvider implements AiProvider {
         if (DEADLINE_CHANGED.matcher(all).find()) {
             return EmailCategory.DEADLINE_CHANGE;
         }
-        if (SHORTLIST.matcher(subject).find() || SHORTLIST.matcher(all).find() && !driveSubject) {
+        // A specific subject is a stronger signal than a word in the body ("Interview schedule"
+        // emails often say "shortlisted candidates").
+        if (SHORTLIST.matcher(subject).find()) {
             return EmailCategory.SHORTLIST;
-        }
-        if (RESULT_SUBJECT.matcher(subject).find() || RESULT_BODY.matcher(all).find()) {
-            return EmailCategory.RESULT;
         }
         if (!driveSubject && INTERVIEW_SUBJECT.matcher(subject).find()) {
             return EmailCategory.INTERVIEW_SCHEDULE;
@@ -227,16 +248,26 @@ public class MockAiProvider implements AiProvider {
         if (!driveSubject && ASSESSMENT_SUBJECT.matcher(subject).find()) {
             return EmailCategory.ONLINE_ASSESSMENT;
         }
+        if (SHORTLIST.matcher(all).find() && !driveSubject) {
+            return EmailCategory.SHORTLIST;
+        }
+        if (RESULT_SUBJECT.matcher(subject).find() || RESULT_BODY.matcher(all).find()) {
+            return EmailCategory.RESULT;
+        }
         int signals = 0;
         for (Pattern signal : List.of(SIGNAL_COMPANY, SIGNAL_PAY, SIGNAL_ELIGIBILITY, SIGNAL_REGISTER, SIGNAL_ROLE)) {
             if (signal.matcher(all).find()) {
                 signals++;
             }
         }
-        if (signals < 3) {
+        boolean reminder = REMINDER.matcher(subject).find();
+        if (signals < (reminder ? 2 : 3)) {
             return EmailCategory.UNRELATED;
         }
-        if (REMINDER.matcher(subject).find()) {
+        if (EVENT.matcher(all).find() && !SIGNAL_PAY.matcher(all).find() && !ACADEMIC_CRITERIA.matcher(all).find()) {
+            return EmailCategory.UNRELATED; // a webinar or talk, even if a company runs it
+        }
+        if (reminder) {
             return EmailCategory.REGISTRATION_REMINDER;
         }
         boolean internship = INTERN_WORD.matcher(subject).find()
@@ -258,12 +289,18 @@ public class MockAiProvider implements AiProvider {
             return List.of(new SectionReader(lines, List.of(), email, category, true).read());
         }
         // One email, several companies: each "Company:" line starts a section. Lines before the
-        // first one (batch, common deadline) are a shared fallback for every section.
-        List<String> preamble = lines.subList(0, companyStarts.get(0));
+        // first one (batch, common deadline), and any line saying "for all / for both", are a
+        // shared fallback for every section.
+        List<String> shared = new ArrayList<>(lines.subList(0, companyStarts.get(0)));
+        for (String line : lines.subList(companyStarts.get(0), lines.size())) {
+            if (SHARED_LINE.matcher(line).find()) {
+                shared.add(line);
+            }
+        }
         List<RawOpportunity> result = new ArrayList<>();
         for (int s = 0; s < companyStarts.size(); s++) {
             int end = s + 1 < companyStarts.size() ? companyStarts.get(s + 1) : lines.size();
-            result.add(new SectionReader(lines.subList(companyStarts.get(s), end), preamble, email, category, false).read());
+            result.add(new SectionReader(lines.subList(companyStarts.get(s), end), shared, email, category, false).read());
         }
         return result;
     }
@@ -350,6 +387,15 @@ public class MockAiProvider implements AiProvider {
             if (hit.isPresent()) {
                 return keep("jobTitle", hit.get(), cleanName(hit.get().group("v")));
             }
+            for (String text : searchLines()) {
+                Matcher m = TITLE_HIRING.matcher(text);
+                if (m.find() && ROLE_WORD.matcher(m.group("v")).find()) {
+                    // "is recruiting Graduate Engineer Trainees" → the role is "Graduate Engineer Trainee"
+                    String role = cleanName(m.group("v")).replaceAll("(?i)(engineer|trainee|analyst|developer|officer|intern|"
+                            + "associate|consultant|designer|executive|manager|scientist|tester|programmer|specialist)s$", "$1");
+                    return keep("jobTitle", new Hit(m.toMatchResult(), text), role);
+                }
+            }
             if (useSubject) {
                 for (String part : subjectParts()) {
                     if (ROLE_WORD.matcher(part).find()) {
@@ -369,10 +415,12 @@ public class MockAiProvider implements AiProvider {
                 String part = raw.replaceAll("(?i)^(?:(?:on|off|pool)[- ]?)?(?:campus\\s+)?(?:placement|recruitment|hiring|internship)?\\s*"
                                 + "(?:drive|recruitment|hiring|placement|opportunity|openings?)\\s*(?:for|of|by|at)?\\s*", "")
                         .replaceAll("(?i)\\s+(?:campus\\s+)?(?:placement|recruitment|hiring)?\\s*(?:drive|process|hiring|recruitment)$", "")
+                        .replaceAll("(?i)^(?:register|apply|registration)\\s+(?:for|to)\\s+", "")
+                        .replaceAll("(?i)\\s+by\\s+(?:today|tomorrow|tonight)$", "")
                         .strip();
                 if (part.length() < 2 || part.length() > 80 || YEAR.matcher(part).find()
                         || part.matches("(?i).*\\b(?:batch|urgent|important|reminder|update|notice|announcement|registration"
-                                + "|invitation|students?|registrations?|eligible|eligibility)\\b.*")
+                                + "|invitation|students?|registrations?|eligible|eligibility|internships?|interns?)\\b.*")
                         || !Character.isUpperCase(part.charAt(0))
                         || !email.subjectOrEmpty().contains(part)) {
                     continue;
@@ -471,7 +519,7 @@ public class MockAiProvider implements AiProvider {
                 keep("maxActiveBacklogs", history.get(), null);
                 return new Integer[] {0, 0};
             }
-            Optional<Hit> active = find(NO_ACTIVE).or(() -> find(NO_PLAIN));
+            Optional<Hit> active = find(NO_ACTIVE).or(() -> find(NO_PLAIN)).or(() -> find(NO_ANY));
             if (active.isPresent()) {
                 return new Integer[] {keep("maxActiveBacklogs", active.get(), 0), null};
             }
@@ -492,7 +540,23 @@ public class MockAiProvider implements AiProvider {
                 String value = line.get().group("v").strip();
                 return keep("eligibleBranchesRaw", line.get(), List.of(clip(value)));
             }
-            return find(ALL_BRANCHES).map(h -> keep("eligibleBranchesRaw", h, List.of(h.group().strip()))).orElse(null);
+            Optional<Hit> all = find(ALL_BRANCHES);
+            if (all.isPresent()) {
+                return keep("eligibleBranchesRaw", all.get(), List.of(all.get().group().strip()));
+            }
+            // "Eligibility: ECE and EEE students, CGPA 8.0 and above" → keep only the pieces that name branches.
+            Optional<Hit> eligibility = find(ELIGIBILITY_LINE);
+            if (eligibility.isPresent()) {
+                List<String> pieces = java.util.Arrays.stream(eligibility.get().group("v").split("[,;]"))
+                        .map(String::strip)
+                        .filter(p -> BRANCH_TOKEN.matcher(p).find()
+                                && !p.matches("(?i).*(?:cgpa|%|\\bbatch\\b|backlog|\\d).*"))
+                        .toList();
+                if (!pieces.isEmpty()) {
+                    return keep("eligibleBranchesRaw", eligibility.get(), List.of(clip(String.join(", ", pieces))));
+                }
+            }
+            return null;
         }
 
         private List<Integer> gradYears() {
@@ -545,7 +609,7 @@ public class MockAiProvider implements AiProvider {
                 if (!m.find()) {
                     continue;
                 }
-                String value = m.group("v") != null ? m.group("v") : m.group("v2");
+                String value = m.group("v") != null ? m.group("v") : m.group("v2") != null ? m.group("v2") : m.group("v3");
                 Optional<LocalDate> date = parseDate(value);
                 if (date.isPresent()) {
                     Optional<LocalTime> time = parseTime(value);
@@ -706,7 +770,8 @@ public class MockAiProvider implements AiProvider {
     }
 
     static String cleanName(String raw) {
-        return raw.replaceAll("^[\\s*•\\-–]+|[\\s*.,;:\\-–]+$", "").replaceAll("\\s+", " ");
+        return raw.replaceAll("^(?i:\\s*m/s\\.?\\s*)", "")
+                .replaceAll("^[\\s*•\\-–]+|[\\s*.,;:\\-–]+$", "").replaceAll("\\s+", " ");
     }
 
     private static String trimUrl(String url) {

@@ -1,0 +1,9 @@
+Subject: Internship opportunity – Cobaltwave AI – ML Intern
+From: placement.cell@college.example.test
+
+Cobaltwave AI is hiring ML interns (6 months, with possible PPO).
+Position: Machine Learning Intern
+Stipend: ₹35,000 per month
+Eligibility: CGPA 8.0 and above; CSE, AIML, DS branches; 2027 batch
+Skills: Python, PyTorch, Machine Learning
+Apply by 19 Dec 2026: https://careers.example.test/cobaltwave

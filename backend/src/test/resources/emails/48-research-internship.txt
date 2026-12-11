@@ -1,0 +1,8 @@
+Subject: Research internship at Starling Labs
+From: placement.cell@college.example.test
+
+Starling Labs is inviting applications for a 2-month research internship.
+Role: Research Intern (NLP)
+Eligibility: Pre-final year students (2028 batch) with CGPA of 8.5 or above
+Skills: Python, Natural Language Processing
+Apply by 26 Dec 2026: https://careers.example.test/starling

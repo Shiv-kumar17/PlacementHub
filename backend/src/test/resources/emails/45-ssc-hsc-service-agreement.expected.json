@@ -1,0 +1,26 @@
+{
+  "split": "held-out",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Oakridge Systems",
+      "jobTitle": "Trainee Engineer",
+      "ctcPaise": 38000000,
+      "minClass10Pct": "60",
+      "minClass12Pct": "60",
+      "branches": [
+        "CSE",
+        "IT",
+        "ECE",
+        "EEE",
+        "ME"
+      ],
+      "gradYears": [
+        2026,
+        2027
+      ],
+      "registrationDeadline": "2026-12-18T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/oakridge"
+    }
+  ]
+}

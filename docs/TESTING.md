@@ -20,6 +20,7 @@ cd frontend; npm test; npm run lint; npm run build
 | Web slice | `@WebMvcTest` + Spring Security test | HTTP contract: status codes, validation, CSRF, error format, headers, rate limits | `AuthControllerWebMvcTest` |
 | Architecture | ArchUnit | Module boundaries (ARCHITECTURE.md §1) | `ArchitectureTest` |
 | Integration | `@SpringBootTest` + Testcontainers MySQL 8.4 | Flyway migrations, Hibernate schema validation, full request flow | `PlacementHubApplicationTests`, `AuthFlowIntegrationTest` |
+| Extraction evaluation | 50 labelled fictional emails (35 tuning / 15 held-out) | Field precision/recall/F1 and category accuracy; fails below regression floors | `ExtractionEvaluationTest` → docs/EVALUATION.md |
 | Extraction | Synthetic fictional emails in `src/test/resources/emails` + fabricated "model output" | The reader finds stated facts and nothing else; the validator drops values without a real quote, numbers not in their quote, out-of-range values and non-http links | `ExtractionPipelineTest`, `ExtractionValidatorTest` |
 | Frontend unit/component | Vitest + jsdom + Testing Library + user-event | API client (CSRF fetch, 403 retry, Problem Details → field errors), route guards, forms showing server errors on the right inputs, helpers | `client.test.ts`, `guards.test.tsx`, `ProfileForm.test.tsx` |
 | E2E (Phase 6) | Playwright | User journeys in a browser | — |
@@ -32,6 +33,7 @@ cd frontend; npm test; npm run lint; npm run build
 | 2026-12-09 | `mvnw test`, after the profile slice | 95 tests: **95 passed, 0 failed, 0 skipped** |
 | 2026-12-09 | `mvnw verify`, after log redaction | 101 tests: **101 passed, 0 failed, 0 skipped** |
 | 2026-12-09 | `npm test`, after the session-expiry fix | 29 tests in 7 files: **29 passed, 0 failed**; lint, typecheck and build clean |
+| 2026-12-11 | `mvnw clean verify` after the 50-email evaluation | **169 passed, 0 failed, 0 skipped** (+`ExtractionEvaluationTest`, +1 validator test). Reader accuracy: see docs/EVALUATION.md |
 | 2026-12-11 | `mvnw clean verify` after the correction form | **167 passed, 0 failed, 0 skipped** (+7 `CorrectionIntegrationTest`) |
 | 2026-12-11 | `npm test` after the correction form | 38 tests in 10 files: **38 passed**; typecheck and lint clean (run from PowerShell: the Bash tool's sandbox sees a partial `node_modules`) |
 | 2026-12-11 | Manual browser check, corrections | Edit details → CGPA cut-off 8.5 → "Edited by you", original quote kept as "What the email said", verdict recalculated to Not eligible; set back to 7.0 → Eligible criteria met again |

@@ -1,0 +1,22 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Larkspur Infra",
+      "jobTitle": "Graduate Engineer Trainee",
+      "ctcPaise": 65000000,
+      "minCgpa": "6.50",
+      "minClass10Pct": "65",
+      "minClass12Pct": "65",
+      "maxActiveBacklogs": 0,
+      "maxHistoricalBacklogs": 0,
+      "branches": "ALL",
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-20T11:30:00Z",
+      "registrationUrl": "https://forms.example.test/larkspur"
+    }
+  ]
+}

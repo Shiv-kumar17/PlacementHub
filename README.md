@@ -17,6 +17,7 @@ PlacementHub reads a student's college inbox (read-only, with consent) and turns
 | [Integrations](docs/INTEGRATIONS.md) | Gmail, Gemini, company/review/location data availability |
 | [Tasks](docs/TASKS.md) | Timeline, phase checklist, risks |
 | [Decisions](docs/DECISIONS.md) | ADRs and stack compatibility findings |
+| [Evaluation](docs/EVALUATION.md) | Measured accuracy of the email reader on 50 labelled emails |
 
 ## Technology stack
 React 19 + TypeScript + Vite + Tailwind + TanStack Query · Spring Boot (Java 21) · MySQL 8.4 + Flyway · Google OAuth 2.0 + Gmail API · Gemini (behind a provider-independent interface) · Docker Compose

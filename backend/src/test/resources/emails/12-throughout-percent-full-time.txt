@@ -1,0 +1,11 @@
+Subject: Hiring Drive – Lumen Health Tech – Software Developer
+From: placement.cell@college.example.test
+
+Lumen Health Tech is conducting an on-campus hiring drive for the 2027 batch.
+Role: Software Developer
+Job Type: Full Time
+Package offered: 8 LPA
+Criteria: Minimum 65% throughout academics, no backlogs
+Branches: CSE, IT, ECE
+Skills required: JavaScript, React, Node.js
+Register before 18 Dec 2026, 5:00 PM IST at https://forms.example.test/lumen

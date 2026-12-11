@@ -1,0 +1,19 @@
+{
+  "split": "held-out",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Willowbrook Bank",
+      "jobTitle": "Probationary Officer",
+      "ctcPaise": 55000000,
+      "branches": "ALL",
+      "maxActiveBacklogs": 0,
+      "gradYears": [
+        2026,
+        2027
+      ],
+      "registrationDeadline": "2026-12-24T18:29:00Z",
+      "registrationUrl": "https://careers.example.test/willowbrook"
+    }
+  ]
+}

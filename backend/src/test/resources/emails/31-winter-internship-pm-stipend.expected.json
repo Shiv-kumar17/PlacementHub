@@ -1,0 +1,22 @@
+{
+  "split": "tuning",
+  "category": "INTERNSHIP",
+  "opportunities": [
+    {
+      "companyName": "Maplegrove Studios",
+      "jobTitle": "UI/UX Design Intern",
+      "employmentType": "INTERNSHIP",
+      "stipendMonthlyPaise": 1500000,
+      "gradYears": [
+        2027,
+        2028
+      ],
+      "branches": "ALL",
+      "mandatorySkills": [
+        "Figma"
+      ],
+      "registrationDeadline": "2026-12-23T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/maplegrove"
+    }
+  ]
+}

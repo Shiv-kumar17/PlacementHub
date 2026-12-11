@@ -1,0 +1,21 @@
+{
+  "split": "held-out",
+  "category": "INTERNSHIP",
+  "opportunities": [
+    {
+      "companyName": "Starling Labs",
+      "jobTitle": "Research Intern (NLP)",
+      "employmentType": "INTERNSHIP",
+      "minCgpa": "8.50",
+      "gradYears": [
+        2028
+      ],
+      "mandatorySkills": [
+        "Python",
+        "Natural Language Processing"
+      ],
+      "registrationDeadline": "2026-12-26T18:29:00Z",
+      "registrationUrl": "https://careers.example.test/starling"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "split": "tuning",
+  "category": "REGISTRATION_REMINDER",
+  "opportunities": [
+    {
+      "companyName": "Lumen Health Tech",
+      "jobTitle": "Software Developer",
+      "ctcPaise": 80000000,
+      "registrationDeadline": "2026-12-18T11:30:00Z",
+      "registrationUrl": "https://forms.example.test/lumen"
+    }
+  ]
+}

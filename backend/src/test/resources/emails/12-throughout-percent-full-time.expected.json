@@ -1,0 +1,30 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Lumen Health Tech",
+      "jobTitle": "Software Developer",
+      "employmentType": "FULL_TIME",
+      "ctcPaise": 80000000,
+      "minClass10Pct": "65",
+      "minClass12Pct": "65",
+      "maxActiveBacklogs": 0,
+      "branches": [
+        "CSE",
+        "IT",
+        "ECE"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "mandatorySkills": [
+        "JavaScript",
+        "React",
+        "Node.js"
+      ],
+      "registrationDeadline": "2026-12-18T11:30:00Z",
+      "registrationUrl": "https://forms.example.test/lumen"
+    }
+  ]
+}

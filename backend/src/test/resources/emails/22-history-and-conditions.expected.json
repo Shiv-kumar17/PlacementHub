@@ -1,0 +1,22 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Tidewater Energy",
+      "jobTitle": "Graduate Engineer",
+      "ctcPaise": 65000000,
+      "branches": [
+        "EE",
+        "ME"
+      ],
+      "minClass10Pct": "60",
+      "minClass12Pct": "60",
+      "minCgpa": "6.50",
+      "maxActiveBacklogs": 0,
+      "maxHistoricalBacklogs": 0,
+      "registrationDeadline": "2026-12-19T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/tidewater"
+    }
+  ]
+}

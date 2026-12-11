@@ -1,0 +1,23 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Granite Infra Projects Pvt. Ltd.",
+      "jobTitle": "Graduate Engineer Trainee (Civil)",
+      "ctcPaise": 42000000,
+      "minClass10Pct": "60",
+      "minClass12Pct": "60",
+      "minCgpa": "6.50",
+      "branches": [
+        "CE",
+        "ME"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-14T18:29:00Z",
+      "registrationUrl": "https://forms.example.test/granite"
+    }
+  ]
+}

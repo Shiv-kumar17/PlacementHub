@@ -1,0 +1,30 @@
+{
+  "split": "held-out",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Hazelnut Foods",
+      "jobTitle": "Management Trainee",
+      "ctcPaise": 55000000,
+      "branches": "ALL",
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-16T18:29:00Z"
+    },
+    {
+      "companyName": "Ironbridge Analytics",
+      "jobTitle": "Data Engineer",
+      "ctcPaise": 90000000,
+      "minCgpa": "7.00",
+      "branches": [
+        "CSE",
+        "IT"
+      ],
+      "gradYears": [
+        2027
+      ],
+      "registrationDeadline": "2026-12-16T18:29:00Z"
+    }
+  ]
+}

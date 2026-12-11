@@ -1,0 +1,9 @@
+Subject: Placement: Orchid Payments – SDE 1
+From: placement.cell@college.example.test
+
+Orchid Payments is hiring for SDE 1 (Backend).
+Compensation: INR 18,00,000 p.a. (Fixed 15 LPA + 3 LPA joining bonus)
+Eligibility: CS/IT only, 7.5 CGPA, 2027 batch, max 1 active backlog
+Must have: Java or Go, SQL, system design basics
+Registration closes on 2026-12-20 at 18:00.
+https://forms.example.test/orchid

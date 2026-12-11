@@ -1,0 +1,20 @@
+{
+  "split": "tuning",
+  "category": "NEW_OPPORTUNITY",
+  "opportunities": [
+    {
+      "companyName": "Saffron Retail Labs",
+      "jobTitle": "Data Analyst",
+      "ctcPaise": 70000000,
+      "gradYears": [
+        2026,
+        2027
+      ],
+      "branches": "ALL",
+      "minClass10Pct": "60",
+      "minClass12Pct": "60",
+      "registrationDeadline": "2027-01-08T18:29:00Z",
+      "registrationUrl": "https://careers.example.test/saffron"
+    }
+  ]
+}

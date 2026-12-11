@@ -139,6 +139,21 @@ class ExtractionValidatorTest {
     }
 
     @Test
+    void aZeroBacklogLimitCanBeStatedInWords() {
+        String email = "Students should not have any backlogs.";
+        var ok = validator.validate(0, new RawOpportunity("Nimbus Analytics", null, null, null, null, null, null, null, null,
+                null, null, 0, null, null, null, null, null, null, null, null,
+                Map.of("companyName", "Nimbus Analytics", "maxActiveBacklogs", email)), email + "\nNimbus Analytics", RECEIVED);
+        assertThat(ok.opportunity().maxActiveBacklogs()).isZero();
+
+        String noZero = "Backlogs are reviewed case by case.";
+        var dropped = validator.validate(0, new RawOpportunity("Nimbus Analytics", null, null, null, null, null, null, null, null,
+                null, null, 0, null, null, null, null, null, null, null, null,
+                Map.of("companyName", "Nimbus Analytics", "maxActiveBacklogs", noZero)), noZero + "\nNimbus Analytics", RECEIVED);
+        assertThat(dropped.opportunity().maxActiveBacklogs()).as("0 must be backed by a number or a 'none' word").isNull();
+    }
+
+    @Test
     void evidenceMatchingIgnoresCaseWhitespaceAndTypographicQuotes() {
         assertThat(ExtractionValidator.normalize("Last  date:\n15 Dec – 2026 ‘IST’"))
                 .isEqualTo("last date: 15 dec - 2026 'ist'");
